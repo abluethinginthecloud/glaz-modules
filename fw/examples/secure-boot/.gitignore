@@ -1,0 +1,22 @@
+# @file
+# @brief Git exclusions for local builds, keys and generated documentation.
+# @author Javier Longares Abaiz
+# @par Contact
+# j.longares@abluethinginthecloud.com
+# @par Website
+# https://abluethinginthecloud.com/
+# Copyright (c) 2026 A Blue Thing In The Cloud S.L.U.
+# SPDX-License-Identifier: LicenseRef-ABTC-Proprietary
+
+/build*/
+/.vscode/
+**/__pycache__/
+*.pem
+*.key
+*.der
+*.p12
+*.pfx
+keyfile.json
+
+# Local Doxygen HTML output.
+**/docs/doxygen/

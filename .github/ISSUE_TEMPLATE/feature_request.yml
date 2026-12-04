@@ -1,0 +1,57 @@
+name: Feature or example proposal
+description: Suggest a practical firmware example, integration improvement or documentation enhancement.
+title: "[Proposal]: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please describe the engineering problem and added value. For early-stage ideas or general questions, consider [Discussions](https://github.com/abluethinginthecloud/glaz-modules/discussions).
+  - type: textarea
+    id: problem
+    attributes:
+      label: Engineering problem or use case
+      description: What real product-development problem should this solve?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed functionality
+      description: Explain the expected outcome and how it differs from existing vendor examples, if applicable.
+    validations:
+      required: true
+  - type: dropdown
+    id: modules
+    attributes:
+      label: Target Glaz modules
+      multiple: true
+      options:
+        - Glaz UltraCompact
+        - Glaz Compact
+        - Glaz BIG
+        - Not applicable / documentation
+    validations:
+      required: true
+  - type: textarea
+    id: requirements
+    attributes:
+      label: Hardware and software requirements
+      description: Relevant SDK, peripherals, external memory or other dependencies.
+    validations:
+      required: false
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Suggested acceptance criteria
+      description: How could we demonstrate that the example or improvement works?
+    validations:
+      required: false
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before submitting
+      options:
+        - label: I checked existing examples, discussions and proposals.
+          required: true
+        - label: My proposal does not include confidential or third-party material without permission.
+          required: true

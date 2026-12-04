@@ -1,0 +1,13 @@
+# @file
+# @brief Exclude generated builds and API documentation.
+# @author Javier Longares Abaiz
+# @par Contact
+# j.longares@abluethinginthecloud.com
+# @par Website
+# https://abluethinginthecloud.com/
+# Copyright (c) 2026 A Blue Thing In The Cloud S.L.U.
+# SPDX-License-Identifier: LicenseRef-ABTC-Proprietary
+
+**/build/
+**/build-*/
+**/docs/doxygen/

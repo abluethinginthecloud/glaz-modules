@@ -1,0 +1,44 @@
+/**
+ * @file
+ * @brief Fixed CPUAPP RRAM layout shared by MCUboot and the application.
+ * @author Javier Longares Abaiz
+ * @par Contact
+ * j.longares@abluethinginthecloud.com
+ * @par Website
+ * https://abluethinginthecloud.com/
+ * Copyright (c) 2026 A Blue Thing In The Cloud S.L.U.
+ * SPDX-License-Identifier: LicenseRef-ABTC-Proprietary
+ */
+
+/* CPUAPP internal RRAM: 0x165000 bytes. Keep CPUFLPR's reserved region.
+ * Swap-using-move requires the primary slot to be one 4 KiB sector larger.
+ */
+&cpuapp_rram {
+    /delete-node/ partitions;
+    partitions {
+        compatible = "fixed-partitions";
+        #address-cells = <1>;
+        #size-cells = <1>;
+
+        boot_partition: partition@0 {
+            label = "mcuboot";
+            reg = <0x00000 DT_SIZE_K(128)>;
+        };
+        slot0_partition: partition@20000 {
+            label = "image-0";
+            reg = <0x20000 DT_SIZE_K(640)>;
+        };
+        slot1_partition: partition@c0000 {
+            label = "image-1";
+            reg = <0xc0000 DT_SIZE_K(636)>;
+        };
+        storage_partition: partition@15f000 {
+            label = "storage";
+            reg = <0x15f000 DT_SIZE_K(24)>;
+        };
+    };
+};
+
+&lfxo {
+    status = "disabled";
+};
