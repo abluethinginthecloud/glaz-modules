@@ -5,7 +5,7 @@
 
 /**
  * @file main.c
- * @brief Read-only DW3110 SPI and reset smoke test for Glaz BIG Rev A.
+ * @brief Read-only DW3110 SPI and reset smoke test for Glaz BIG Rev B.
  */
 
 #include <errno.h>
@@ -21,9 +21,10 @@
 
 #define UWB_NODE DT_NODELABEL(dw3110)
 #define DW3110_DEVICE_ID UINT32_C(0xDECA0302)
+#define DW3110_INIT_SPI_HZ UINT32_C(2000000)
 #define READ_COUNT 5U
 
-static const struct spi_dt_spec uwb_spi =
+static struct spi_dt_spec uwb_spi =
 	SPI_DT_SPEC_GET(UWB_NODE, SPI_WORD_SET(8) | SPI_TRANSFER_MSB, 0);
 static const struct gpio_dt_spec uwb_reset =
 	GPIO_DT_SPEC_GET(UWB_NODE, reset_gpios);
@@ -93,7 +94,9 @@ int main(void)
 	int ret;
 	uint32_t id = 0U;
 
-	printk("Glaz BIG Rev A - DW3110 smoke test\n");
+	/* The board maximum is 8 MHz. Keep the startup read at 2 MHz. */
+	uwb_spi.config.frequency = DW3110_INIT_SPI_HZ;
+	printk("Glaz BIG Rev B - DW3110 smoke test (SPIM30, 2 MHz)\n");
 	if (!spi_is_ready_dt(&uwb_spi) ||
 	    !gpio_is_ready_dt(&uwb_reset) ||
 	    !gpio_is_ready_dt(&uwb_irq)) {

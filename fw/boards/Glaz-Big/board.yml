@@ -7,8 +7,8 @@ board:
   vendor: abtc
   revision:
     format: letter
-    default: "A"
+    default: "B"
     revisions:
-      - name: "A"
+      - name: "B"
   socs:
     - name: nrf54l15

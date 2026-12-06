@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: LicenseRef-ABTC-Proprietary
 
 sample:
-  name: Glaz BIG Rev A DW3110 device ID
+  name: Glaz BIG Rev B DW3110 device ID
 tests:
   sample.glaz_big.uwb_id:
     build_only: true

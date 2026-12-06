@@ -210,7 +210,7 @@ The best solution is the one that meets your product's mechanical, energy, radio
 
 ## Zephyr board definitions and developer resources
 
-The Glaz Compact revision D and initial Glaz BIG revision A out-of-tree board definitions are available in this repository. Use `glaz_compact/nrf54l15/cpuapp` or `glaz_big/nrf54l15/cpuapp` with nRF Connect SDK 3.3.0. BIG build and hardware validation are pending; the [DW3110 identification test](fw/boards/Glaz-Big/tests/uwb-id/README.md) is the first UWB bring-up gate.
+The Glaz Compact revision D and initial Glaz BIG revision B out-of-tree board definitions are available in this repository. Use `glaz_compact/nrf54l15/cpuapp` or `glaz_big/nrf54l15/cpuapp` with nRF Connect SDK 3.3.0. BIG build and hardware validation are pending; the [DW3110 identification test](fw/boards/Glaz-Big/tests/uwb-id/README.md) is the first UWB bring-up gate.
 
 - [Glaz board support — VS Code setup and build instructions](fw/boards/README.md)
 - [Glaz Compact — external pinout, Devicetree and carrier integration](fw/boards/Glaz-Compact/README.md)
