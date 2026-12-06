@@ -1,0 +1,6 @@
+# Copyright (c) 2026 A Blue Thing In The Cloud S.L.U.
+# SPDX-License-Identifier: LicenseRef-ABTC-Proprietary
+
+CONFIG_GPIO=y
+CONFIG_SPI=y
+CONFIG_ARM_MPU=y

@@ -1,0 +1,12 @@
+# @file
+# @brief Git exclusions for local builds and generated documentation.
+# @par Contact
+# j.longares@abluethinginthecloud.com
+# @par Website
+# https://abluethinginthecloud.com/
+# Copyright (c) 2026 A Blue Thing In The Cloud S.L.U.
+# SPDX-License-Identifier: LicenseRef-ABTC-Proprietary
+
+/build*/
+/.vscode/
+/docs/doxygen/

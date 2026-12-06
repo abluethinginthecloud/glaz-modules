@@ -1,0 +1,49 @@
+/*
+ * Copyright (c) 2026 A Blue Thing In The Cloud S.L.U.
+ * SPDX-License-Identifier: LicenseRef-ABTC-Proprietary
+ *
+ * UWB-only application overlay. Leave the shared board definition intact.
+ */
+#include <zephyr/dt-bindings/gpio/gpio.h>
+
+/ {
+	chosen {
+		/delete-property/ zephyr,wifi;
+	};
+};
+
+&spi00 {
+	status = "disabled";
+};
+
+&nrf70 {
+	status = "disabled";
+};
+
+&wlan0 {
+	status = "disabled";
+};
+
+&nrf_radio_coex {
+	status = "disabled";
+};
+
+/* Hold the active-high Wi-Fi regulator enables low even without its driver. */
+&gpio1 {
+	wifi-off-hog {
+		gpio-hog;
+		gpios = <6 GPIO_ACTIVE_HIGH>, <8 GPIO_ACTIVE_HIGH>;
+		output-low;
+		line-name = "nRF7002 disabled";
+	};
+};
+
+/* Safe also on bridged Rev A development hardware: no output or pull. */
+&gpio2 {
+	uwb-bridge-input-hog {
+		gpio-hog;
+		gpios = <6 GPIO_ACTIVE_HIGH>;
+		input;
+		line-name = "Unused bridge pad";
+	};
+};

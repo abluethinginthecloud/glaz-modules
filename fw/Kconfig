@@ -1,0 +1,4 @@
+# Copyright (c) 2026 A Blue Thing In The Cloud S.L.U.
+# SPDX-License-Identifier: LicenseRef-ABTC-Proprietary
+
+rsource "drivers/uwb/dw3110/Kconfig"

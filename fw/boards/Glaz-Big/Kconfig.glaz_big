@@ -1,0 +1,6 @@
+# Copyright (c) 2026 A Blue Thing In The Cloud S.L.U.
+# SPDX-License-Identifier: LicenseRef-ABTC-Proprietary
+
+config BOARD_GLAZ_BIG
+	bool "A Blue Thing In The Cloud Glaz BIG"
+	select SOC_NRF54L15_CPUAPP if BOARD_GLAZ_BIG_NRF54L15_CPUAPP

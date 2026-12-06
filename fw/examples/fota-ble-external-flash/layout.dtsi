@@ -1,0 +1,118 @@
+/**
+ * @file
+ * @brief Shared internal RRAM and external SPI NOR MCUboot layout for both application versions.
+ * @author Javier Longares Abaiz
+ * @par Contact
+ * j.longares@abluethinginthecloud.com
+ * @par Website
+ * https://abluethinginthecloud.com/
+ * Copyright (c) 2026 A Blue Thing In The Cloud S.L.U.
+ * SPDX-License-Identifier: LicenseRef-ABTC-Proprietary
+ */
+
+#include <zephyr/dt-bindings/gpio/gpio.h>
+#include <zephyr/dt-bindings/pinctrl/nrf-pinctrl.h>
+
+/*
+ * Configure the update reservation, not the physical flash density.
+ * The default uses the available CPUAPP RRAM, leaving the SDK CPUFLPR
+ * reservation and 24 KiB of internal storage untouched.
+ *
+ * The example's swap-using-move layout uses matching 4 KiB sectors.
+ * Change the reservation size/offset here for smaller or shared NOR.
+ * The SPI NOR driver discovers the actual capacity and erase commands.
+ */
+#define GLAZ_FOTA_SECONDARY_SLOT_SIZE 0x13E000
+#define GLAZ_FOTA_SWAP_SECTOR_SIZE    0x1000
+
+#if ((GLAZ_FOTA_SECONDARY_SLOT_SIZE == 0) || \
+     ((GLAZ_FOTA_SECONDARY_SLOT_SIZE % GLAZ_FOTA_SWAP_SECTOR_SIZE) != 0) || \
+     ((GLAZ_FOTA_SECONDARY_SLOT_SIZE + GLAZ_FOTA_SWAP_SECTOR_SIZE) > 0x13F000))
+#error "The OTA reservation must fit the CPUAPP primary slot and swap geometry."
+#endif
+
+&cpuapp_rram {
+    /delete-node/ partitions;
+
+    partitions {
+        compatible = "fixed-partitions";
+        #address-cells = <1>;
+        #size-cells = <1>;
+
+        boot_partition: partition@0 {
+            label = "mcuboot";
+            reg = <0x00000 0x20000>;
+        };
+
+        slot0_partition: partition@20000 {
+            label = "image-0";
+            reg = <0x20000 (GLAZ_FOTA_SECONDARY_SLOT_SIZE + GLAZ_FOTA_SWAP_SECTOR_SIZE)>;
+        };
+
+        storage_partition: partition@15f000 {
+            label = "storage";
+            reg = <0x15F000 0x6000>;
+        };
+    };
+};
+
+&lfxo {
+    status = "disabled";
+};
+
+/*
+ * Reference carrier routing. The application and MCUboot include this same
+ * file, ensuring that the update storage is accessible before and after reset.
+ */
+&pinctrl {
+    glaz_fota_spi21_default: glaz-fota-spi21-default {
+        group1 {
+            psels = <NRF_PSEL(SPIM_SCK, 2, 6)>,
+                    <NRF_PSEL(SPIM_MOSI, 2, 8)>,
+                    <NRF_PSEL(SPIM_MISO, 2, 9)>;
+        };
+    };
+
+    glaz_fota_spi21_sleep: glaz-fota-spi21-sleep {
+        group1 {
+            psels = <NRF_PSEL(SPIM_SCK, 2, 6)>,
+                    <NRF_PSEL(SPIM_MOSI, 2, 8)>,
+                    <NRF_PSEL(SPIM_MISO, 2, 9)>;
+            low-power-enable;
+        };
+    };
+};
+
+&spi21 {
+    status = "okay";
+    pinctrl-0 = <&glaz_fota_spi21_default>;
+    pinctrl-1 = <&glaz_fota_spi21_sleep>;
+    pinctrl-names = "default", "sleep";
+
+    /* Preserve the reference carrier's CS1 routing. CS0 stays inactive. */
+    cs-gpios = <&gpio2 7 GPIO_ACTIVE_LOW>,
+               <&gpio2 10 GPIO_ACTIVE_LOW>;
+
+    glaz_fota_nor: flash@1 {
+        compatible = "jedec,spi-nor";
+        status = "okay";
+        reg = <1>;
+        spi-max-frequency = <8000000>;
+
+        /*
+         * Runtime SFDP: do not specify jedec-id, size or a fixed SFDP table.
+         * The selected chip must be electrically and driver compatible.
+         */
+        partitions {
+            compatible = "fixed-partitions";
+            #address-cells = <1>;
+            #size-cells = <1>;
+
+            /* Change both the unit address and reg offset for a shared NOR. */
+            slot1_partition: partition@0 {
+                label = "image-1";
+                reg = <0x000000 GLAZ_FOTA_SECONDARY_SLOT_SIZE>;
+            };
+        };
+    };
+};

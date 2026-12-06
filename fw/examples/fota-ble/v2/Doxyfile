@@ -1,0 +1,28 @@
+# @file
+# @brief Doxygen API documentation configuration.
+# @author Javier Longares Abaiz
+# @par Contact
+# j.longares@abluethinginthecloud.com
+# @par Website
+# https://abluethinginthecloud.com/
+# Copyright (c) 2026 A Blue Thing In The Cloud S.L.U.
+# SPDX-License-Identifier: LicenseRef-ABTC-Proprietary
+
+PROJECT_NAME           = "Glaz BLE FOTA v2"
+PROJECT_BRIEF          = "A Blue Thing In The Cloud - nRF54L15 Zephyr RTOS example"
+OUTPUT_DIRECTORY       = docs/doxygen
+INPUT                  = src
+FILE_PATTERNS          = *.c *.h *.py
+RECURSIVE              = YES
+EXTRACT_ALL            = NO
+EXTRACT_STATIC         = YES
+OPTIMIZE_OUTPUT_FOR_C  = YES
+PYTHON_DOCSTRING       = YES
+GENERATE_HTML          = YES
+GENERATE_LATEX         = NO
+HAVE_DOT               = NO
+SOURCE_BROWSER         = YES
+WARN_IF_UNDOCUMENTED   = YES
+WARN_NO_PARAMDOC       = YES
+WARN_IF_DOC_ERROR      = YES
+QUIET                  = YES

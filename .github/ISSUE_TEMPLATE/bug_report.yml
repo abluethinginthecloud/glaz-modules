@@ -1,0 +1,78 @@
+name: Bug report
+description: Report a reproducible firmware, build, board configuration or documentation defect.
+title: "[Bug]: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for helping improve Glaz Modules.
+        Do not report undisclosed vulnerabilities or include secrets here. See [SECURITY.md](https://github.com/abluethinginthecloud/glaz-modules/blob/main/SECURITY.md).
+  - type: dropdown
+    id: module
+    attributes:
+      label: Glaz module
+      options:
+        - Glaz UltraCompact
+        - Glaz Compact
+        - Glaz BIG
+        - All modules / documentation only
+        - Other or not applicable
+    validations:
+      required: true
+  - type: input
+    id: example
+    attributes:
+      label: Affected example or file
+      placeholder: "fw/examples/fota-ble, fw/boards, README.md, etc."
+    validations:
+      required: true
+  - type: input
+    id: revision
+    attributes:
+      label: Repository commit or release
+      placeholder: "Commit SHA or release tag"
+    validations:
+      required: true
+  - type: input
+    id: sdk
+    attributes:
+      label: SDK, toolchain and board target
+      placeholder: "NCS 3.3.0, glaz_compact/nrf54l15/cpuapp, or N/A"
+    validations:
+      required: true
+  - type: textarea
+    id: hardware
+    attributes:
+      label: Hardware and carrier configuration
+      description: Include module revision, connected peripherals and relevant configuration. State N/A if not applicable.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to reproduce
+      description: Include the exact build commands or relevant steps.
+    validations:
+      required: true
+  - type: textarea
+    id: behavior
+    attributes:
+      label: Expected and actual behaviour
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Logs and evidence
+      description: Include sanitized RTT, build output or measurements. Do not include private keys, credentials or customer data.
+    validations:
+      required: false
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before submitting
+      options:
+        - label: I searched for an existing report and reviewed the applicable README.
+          required: true
+        - label: This is not a private security report and contains no confidential information.
+          required: true

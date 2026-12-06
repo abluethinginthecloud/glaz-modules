@@ -1,0 +1,7 @@
+# Copyright (c) 2026 A Blue Thing In The Cloud S.L.U.
+# SPDX-License-Identifier: LicenseRef-ABTC-Proprietary
+
+mainmenu "Glaz BIG UWB initiator"
+
+source "Kconfig.zephyr"
+rsource "../uwb-common/Kconfig"

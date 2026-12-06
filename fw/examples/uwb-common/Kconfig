@@ -1,0 +1,35 @@
+# Copyright (c) 2026 A Blue Thing In The Cloud S.L.U.
+# SPDX-License-Identifier: LicenseRef-ABTC-Proprietary
+
+menu "Glaz UWB ranging example"
+
+config GLAZ_UWB_TX_ANTENNA_DELAY
+	int "DW3110 TX antenna delay (device time units)"
+	range 0 65535
+	default 16385
+	help
+	  Nominal reference value only. Calibrate for each assembled module.
+
+config GLAZ_UWB_RX_ANTENNA_DELAY
+	int "DW3110 RX antenna delay (device time units)"
+	range 0 65535
+	default 16385
+	help
+	  Nominal reference value only. Calibrate for each assembled module.
+
+config GLAZ_UWB_PAN_ID
+	hex "Example PAN ID"
+	range 0x0 0xfffe
+	default 0xb1a2
+
+config GLAZ_UWB_INITIATOR_ID
+	hex "Initiator short address"
+	range 0x0 0xfffd
+	default 0x1
+
+config GLAZ_UWB_RESPONDER_ID
+	hex "Responder short address"
+	range 0x0 0xfffd
+	default 0x2
+
+endmenu

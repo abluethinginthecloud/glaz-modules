@@ -1,0 +1,24 @@
+# @file
+# @brief Twister build metadata for the Glaz BIG bring-up application.
+# @par Contact
+# j.longares@abluethinginthecloud.com
+# @par Website
+# https://abluethinginthecloud.com/
+# Copyright (c) 2026 A Blue Thing In The Cloud S.L.U.
+# SPDX-License-Identifier: LicenseRef-ABTC-Proprietary
+
+sample:
+  name: Glaz BIG bring-up
+  description: DW3110 identification, nRF7002 Wi-Fi scan and connectable BLE
+tests:
+  sample.glaz.big.bring_up:
+    sysbuild: true
+    build_only: true
+    platform_allow:
+      - glaz_big/nrf54l15/cpuapp
+    integration_platforms:
+      - glaz_big/nrf54l15/cpuapp
+    tags:
+      - spi
+      - wifi
+      - bluetooth

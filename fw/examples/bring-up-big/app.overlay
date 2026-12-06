@@ -1,0 +1,16 @@
+/*
+ * @file
+ * @brief Application-only SRAM allocation for the CPUAPP radio bring-up.
+ * Copyright (c) 2026 A Blue Thing In The Cloud S.L.U.
+ * SPDX-License-Identifier: LicenseRef-ABTC-Proprietary
+ */
+
+/* This standalone application does not run CPUFLPR firmware.
+ * Make its otherwise reserved 68 KiB SRAM available to CPUAPP, as in
+ * the NCS nrf70-wifi snippet for the nRF54L15 DK. Retain the board's
+ * original RRAM/partition layout; no carrier pin or radio bus override.
+ */
+&cpuapp_sram {
+    reg = <0x20000000 0x40000>;
+    ranges = <0x0 0x20000000 0x40000>;
+};

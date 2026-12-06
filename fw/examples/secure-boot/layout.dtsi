@@ -1,0 +1,63 @@
+/**
+ * @file
+ * @brief Fixed CPUAPP RRAM layout shared by the boot stages and application.
+ * @author Javier Longares Abaiz
+ * @par Contact
+ * j.longares@abluethinginthecloud.com
+ * @par Website
+ * https://abluethinginthecloud.com/
+ * Copyright (c) 2026 A Blue Thing In The Cloud S.L.U.
+ * SPDX-License-Identifier: LicenseRef-ABTC-Proprietary
+ */
+
+/*
+ * Glaz Compact example, NCS 3.3.0, CPUAPP internal RRAM only.
+ * Retain the SDK's 1428 KiB CPUAPP region (0x165000); do not
+ * reclaim the 96 KiB reserved for CPUFLPR.
+ * Two application slots differ by one 4 KiB erase sector for
+ * MCUboot swap-using-move. No external storage is required.
+ */
+&cpuapp_rram {
+    /delete-node/ partitions;
+
+    partitions {
+        compatible = "fixed-partitions";
+        #address-cells = <1>;
+        #size-cells = <1>;
+
+        b0_partition: partition@0 {
+            label = "b0";
+            reg = <0x00000 DT_SIZE_K(31)>;
+        };
+
+        boot_partition: s0_partition: partition@8000 {
+            label = "mcuboot-s0";
+            reg = <0x08000 DT_SIZE_K(48)>;
+        };
+
+        s1_partition: partition@14000 {
+            label = "mcuboot-s1";
+            reg = <0x14000 DT_SIZE_K(48)>;
+        };
+
+        slot0_partition: partition@20000 {
+            label = "image-0";
+            reg = <0x20000 DT_SIZE_K(640)>;
+        };
+
+        slot1_partition: partition@c0000 {
+            label = "image-1";
+            reg = <0xc0000 DT_SIZE_K(636)>;
+        };
+
+        storage_partition: partition@15f000 {
+            label = "storage";
+            reg = <0x15f000 DT_SIZE_K(24)>;
+        };
+    };
+};
+
+/* No external 32.768 kHz crystal is assumed for the module. */
+&lfxo {
+    status = "disabled";
+};

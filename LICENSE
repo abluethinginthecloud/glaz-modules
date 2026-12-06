@@ -1,0 +1,71 @@
+Glaz Modules — Proprietary Rights Notice
+
+Copyright (c) 2026 A Blue Thing In The Cloud (ABTC).
+All rights reserved unless expressly licensed otherwise.
+
+Website: https://abluethinginthecloud.com/
+Contact: j.longares@abluethinginthecloud.com
+
+1. Scope
+
+This notice applies to original ABTC firmware, examples, board definitions,
+documentation, product images, hardware-related materials and other content
+in this repository, except where a file or component expressly identifies
+different applicable terms. The existing firmware rights notice is located
+at fw/LICENSES/LicenseRef-ABTC-Proprietary.txt.
+
+2. Public repository and contributions
+
+Public visibility does not make this repository open-source software or
+place its content in the public domain.
+
+Nothing in this notice restricts rights granted under applicable law or
+the GitHub Terms of Service, including viewing and forking a public
+repository through GitHub's functionality.
+
+ABTC welcomes proposed improvements through GitHub forks and pull requests.
+Original ABTC material may be modified in a GitHub fork solely for preparing
+and submitting a proposed contribution to this repository. This limited
+permission does not authorize unrelated redistribution, deployment,
+commercial exploitation, or manufacture of products.
+
+3. Reserved rights
+
+Except for the limited activities described above, applicable law, and
+rights expressly granted under separate applicable terms, no permission
+is granted to use, reproduce, modify, distribute, sublicense, publish,
+manufacture from, or create derivative works from ABTC proprietary material
+without a separate written agreement signed by an authorized representative
+of ABTC.
+
+For permission to use firmware examples in development or production,
+incorporate source into another project, redistribute material outside
+the permitted GitHub workflow, or obtain hardware design/manufacturing
+rights, contact ABTC.
+
+4. Third-party components
+
+Nordic Semiconductor, Zephyr, MCUboot and other third-party software and
+materials remain subject to their own applicable licences and notices.
+This notice does not replace or limit those licences. Retain all applicable
+third-party copyright and licence notices.
+
+5. Contributions and attribution
+
+Contributions are subject to CONTRIBUTING.md and applicable GitHub terms.
+Submission of a pull request does not transfer copyright ownership or
+imply that ABTC will accept it. Preserve all existing attribution and
+licence notices.
+
+Glaz product names, images and ABTC branding must not be used to imply
+endorsement, certification or affiliation without permission.
+
+6. Development material
+
+Examples are development references, provided without a warranty of
+fitness for a particular purpose, to the extent permitted by applicable
+law. Compatibility, security, regulatory compliance and suitability for a
+specific product require independent validation. No support or maintenance
+commitment is implied by publication.
+
+This is a proprietary rights notice, not an OSI-approved open-source licence.

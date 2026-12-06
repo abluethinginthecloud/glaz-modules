@@ -1,0 +1,16 @@
+# Copyright (c) 2026 A Blue Thing In The Cloud S.L.U.
+# SPDX-License-Identifier: LicenseRef-ABTC-Proprietary
+
+sample:
+  name: Glaz BIG UWB responder
+  description: UWB-only four-frame double-sided TWR responder
+tests:
+  sample.glaz.big.uwb_responder:
+    build_only: true
+    platform_allow:
+      - glaz_big/nrf54l15/cpuapp
+    integration_platforms:
+      - glaz_big/nrf54l15/cpuapp
+    tags:
+      - spi
+      - uwb

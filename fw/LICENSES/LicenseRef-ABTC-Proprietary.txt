@@ -1,0 +1,12 @@
+Glaz proprietary source notice
+
+Copyright (c) A Blue Thing in the Cloud. All rights reserved.
+
+No permission is granted to use, copy, modify, distribute, sublicense, publish,
+or create derivative works from the material identified by this notice except
+under a separate written agreement signed by an authorized representative of
+A Blue Thing in the Cloud.
+
+This notice is a rights reservation, not an open-source license. The presence
+of source code, documentation, build files, examples, or generated artifacts
+in a local workspace does not grant publication or redistribution rights.

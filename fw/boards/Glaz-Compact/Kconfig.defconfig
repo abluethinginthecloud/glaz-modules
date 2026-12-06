@@ -1,0 +1,9 @@
+# Copyright (c) 2026 A Blue Thing In The Cloud S.L.U.
+# SPDX-License-Identifier: LicenseRef-ABTC-Proprietary
+
+if BOARD_GLAZ_COMPACT
+
+config HW_STACK_PROTECTION
+	default y
+
+endif
