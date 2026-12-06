@@ -1,0 +1,14 @@
+# Copyright (c) 2026 A Blue Thing In The Cloud S.L.U.
+# SPDX-License-Identifier: LicenseRef-ABTC-Proprietary
+
+board:
+  name: glaz_big
+  full_name: A Blue Thing In The Cloud Glaz BIG
+  vendor: abtc
+  revision:
+    format: letter
+    default: "A"
+    revisions:
+      - name: "A"
+  socs:
+    - name: nrf54l15

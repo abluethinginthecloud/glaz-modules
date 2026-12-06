@@ -10,9 +10,9 @@ This directory contains the official out-of-tree Zephyr board definitions for th
 | --- | --- | --- | --- |
 | [Glaz Compact](Glaz-Compact/README.md) | `glaz_compact/nrf54l15/cpuapp` | D (default) | Board definition included |
 | [Glaz UltraCompact](https://abluethinginthecloud.com/modules/glaz-ultracompact/) | — | — | Not included in this release |
-| [Glaz BIG](https://abluethinginthecloud.com/modules/glaz-big/) | — | — | Not included in this release |
+| [Glaz BIG](Glaz-Big/README.md) | `glaz_big/nrf54l15/cpuapp` | A (default) | Initial board definition and UWB ID test; validation pending |
 
-The explicit revision selector is `glaz_compact@D/nrf54l15/cpuapp`. The unqualified revision uses D. Do not select another board or assume that a different hardware revision is electrically identical.
+The explicit revision selectors are `glaz_compact@D/nrf54l15/cpuapp` and `glaz_big@A/nrf54l15/cpuapp`. The unqualified targets use revisions D and A respectively. For BIG, begin with the [dedicated DW3110 identification test](Glaz-Big/tests/uwb-id/README.md); the Compact-specific commands below can be adapted by selecting the Big board and a separate build directory. Do not select another board or assume that a different hardware revision is electrically identical.
 
 ## 1. Install the development environment
 
@@ -22,7 +22,7 @@ Use **nRF Connect SDK (NCS) v3.3.0** and its matching managed toolchain. This bo
 2. Install the [nRF Connect for VS Code extension pack](https://marketplace.visualstudio.com/items?itemName=nordic-semiconductor.nrf-connect-extension-pack).
 3. In the nRF Connect extension, install/select nRF Connect SDK 3.3.0 and its matching toolchain. Follow the [Nordic installation and extension guide](https://docs.nordicsemi.com/r/bundle/nrf-connect-vscode).
 4. Install or update SEGGER J-Link software and the Nordic programming tools required by your selected runner.
-5. Obtain a Glaz Compact revision D module and suitable development kit or correctly designed carrier, with access to SWD and an approved power supply.
+5. Obtain the correct Glaz Compact revision D or Glaz BIG revision A module and suitable development kit or correctly designed carrier, with access to SWD and an approved power supply.
 
 Do not mix tools from unrelated SDK versions. Open the extension's SDK/toolchain terminal and check `west --version`, `cmake --version` and `ninja --version`.
 
