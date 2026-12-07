@@ -47,23 +47,23 @@ plausibility limit rather than a radio range specification.
 The 3 ms host turnaround gives the other role time to read its
 timestamp and re-arm RX. The peer frame receive bound remains 80 ms, TX 30 ms,
 and responder idle listen 500 ms. The initiator schedules exchanges at an
-absolute 25 ms start-to-start period (target 40 Hz), not a 25 ms delay after
-each completed exchange. If a deadline is missed, it records an overrun,
+absolute 16667 us start-to-start period (approximately 60 Hz), not an
+additional delay after each completed exchange. Kernel tick resolution limits
+individual start times. If a deadline is missed, it records an overrun,
 allows the peer to re-arm and resynchronizes the schedule without catch-up
 bursts. Invalid or unrelated frames are discarded within the same receive
 deadline. The initiator uses an incrementing 32-bit exchange ID from a random
 start; the low byte is the MAC sequence number. This correlates exchanges
 but does not authenticate peers.
 
-The initiator accumulates exactly ten consecutive valid ranges in a fixed
-32-bit sum and count (8 bytes). Each non-overlapping batch yields a simple
-arithmetic mean rounded to the nearest millimetre, targeting four RTT results
-per second. An unsuccessful exchange discards the incomplete batch. No stale
-or invalid sample is included, and there is no median or outlier rejection
-beyond the existing protocol and distance validity checks. The responder
-reports every ten successful REPORT transmissions to reduce RTT traffic.
-Actual 40 Hz operation and 4 Hz publication depend on completing the exchanges
-within the 25 ms budget. Use the timing and overrun counters to assess the rate.
+The initiator publishes each valid range immediately via RTT, targeting
+60 individual results per second. It performs no averaging or other filtering
+beyond the existing protocol and distance validity checks. A failed exchange
+produces an error rather than a stale measurement. The responder still reports
+every ten successful REPORT transmissions to reduce RTT traffic.
+Actual 60 Hz operation and publication depend on completing the exchanges
+within the 16.667 ms budget and on RTT throughput. The RTT timing and overrun
+counters report the achieved rate.
 
 ## Wire format (little endian, no FCS in software buffers)
 
@@ -112,8 +112,8 @@ positioning or collision-prevention implementation.
 ## Verification
 
 [Portable host tests](../../tests/uwb/twr/README.md) exercise serialization and
-mathematics and averaging. The DW3110 driver and two-way ranging workflow have
-been tested on physical Glaz BIG hardware with NCS 3.3.0. The scheduler targets
-40 acquisitions/s and four averaged results/s; use RTT timing counters to
-measure the achieved rate. The example uses Doxygen for the ABTC C APIs; the separate
+mathematics. The DW3110 driver and two-way ranging workflow have been tested
+on physical Glaz BIG hardware with NCS 3.3.0. The scheduler targets 60 individual
+results/s; use the RTT timing and overrun counters to measure the achieved rate.
+The example uses Doxygen for the ABTC C APIs; the separate
 third-party HAL is unmodified. See the [driver](../../drivers/uwb/dw3110/README.md).

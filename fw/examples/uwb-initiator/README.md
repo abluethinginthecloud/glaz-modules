@@ -2,7 +2,7 @@
 
 <p align="center"><a href="https://abluethinginthecloud.com/modules/glaz-big/"><img src="../../../assets/glaz-big.webp" width="340" alt="Glaz BIG nRF54L15 and DW3110 UWB module"></a></p>
 
-Initiate complete four-frame ranging exchanges, collect six actual hardware timestamps per range and publish the arithmetic mean of ten consecutive valid distances in metres and millimetres via SEGGER RTT. The acquisition target is 40 acquisitions/s and 4 averaged results/s.
+Initiate complete four-frame ranging exchanges, collect six actual hardware timestamps per range and publish every valid distance in metres and millimetres via SEGGER RTT, without averaging. The acquisition target is 60 acquisitions/s and 60 individual results/s.
 
 The example is designed by **A Blue Thing In The Cloud (ABTC)** for nRF Connect SDK 3.3.0. It uses the [native DW3110 device driver](../../drivers/uwb/dw3110/README.md), a pinned public Qorvo silicon HAL, and the [shared four-frame protocol](../uwb-common/README.md). The applications do not enable Bluetooth, Wi-Fi or networking. The application overlay also disables the nRF7002 SPI instance and holds both Wi-Fi regulator enables low. The board remains available for multi-radio applications without modification.
 
@@ -38,21 +38,21 @@ Check the generated `zephyr/.config` and `zephyr/zephyr.dts`: `CONFIG_DW3110=y`,
 
 1. Flash the responder to one BIG and start it first. Open J-Link RTT channel 0; it should identify the radio and wait for POLL.
 2. Flash the initiator to a second BIG. Open its RTT console and reset the target if necessary. Keep both modules powered, initially 1–2 m apart with clear line of sight and antennas oriented consistently.
-3. Observe ten-sample arithmetic means on the initiator and summaries of ten REPORT transmissions on the responder. The initiator schedules exchanges every 25 ms (target 40 Hz) with a 3 ms peer turnaround. Under successful timing conditions it publishes four means per second. Build and flash both roles.
+3. Observe individual valid distances on the initiator and summaries of ten REPORT transmissions on the responder. The initiator schedules exchanges every 16667 us (target 60 Hz) with a 3 ms peer turnaround. Under successful timing and RTT throughput conditions it publishes approximately 60 individual distances per second, without averaging. Build and flash both roles; the responder can be reused with compatible firmware.
 
 Illustrative expected RTT output (not a hardware capture):
 
 ```text
-Glaz BIG UWB initiator (UWB only; target 40 Hz, mean of 10)
+Glaz BIG UWB initiator (UWB only; target 60 Hz, raw distances)
 UWB ready: ID=0xdeca0302 CH=5 850 kbit/s PLEN=1024 STS=off
 Antenna delay TX=16385 RX=16385 DTU (calibration required)
-TWR 12345681: mean=2.015 m (2015 mm) samples=10 elapsed=242 ms overruns=0 irq=40 info=0
-TWR 1234568b: mean=2.009 m (2009 mm) samples=10 elapsed=250 ms overruns=0 irq=80 info=0
+TWR 12345681: distance=2.015 m (2015 mm) elapsed=16 ms overruns=0 irq=40 info=0
+TWR 12345682: distance=2.009 m (2009 mm) elapsed=17 ms overruns=0 irq=44 info=0
 ```
 
-`elapsed` is the measured time since the previous batch result (or the start of the first batch after initialization/recovery). After the first batch, approximately 250 ms with no errors and a stable `overruns` counter indicates the 40 Hz acquisition target. `info=0` indicates a successful diagnostic read.
+`elapsed` is the measured time since the previous valid result (or the start of the first exchange after initialization/recovery). Approximately 16–17 ms with consecutive exchange IDs, no errors and a stable `overruns` counter indicates the 60 Hz acquisition target. `info=0` indicates a successful diagnostic read.
 
-If no peer is present, the initiator prints `no valid range; batch discarded` and the failed phase, low status word and IRQ count. A responder without POLL stays listening. Loss of one frame aborts the current exchange and discards the incomplete mean, so only ten consecutive valid ranges contribute to a published result. The actual output rate can be lower than 4 Hz after errors or deadline overruns. No cached value is published. A radio configuration failure is retried up to three times with full reset; an unrecovered fault stops the application and reports it via RTT.
+If no peer is present, the initiator prints `no valid range` and the failed phase, low status word and IRQ count. A responder without POLL stays listening. Loss of one frame aborts only the current exchange. The actual output rate can be lower than 60 Hz after errors, deadline overruns or RTT output loss. No cached value is published. A radio configuration failure is retried up to three times with full reset; an unrecovered fault stops the application and reports it via RTT.
 
 ## 3. Configuration and calibration
 
@@ -70,8 +70,8 @@ The supplied TX and RX antenna delays (16385 DTU) and TX RF register values are 
 | Lost peer | No distance when responder is off; automatic new exchange when it returns |
 | Packet correlation | Wrong address/PAN/exchange rejected; no stale range |
 | 40-bit counter wrap | Run beyond 17.2 s, preferably several minutes; no wrap discontinuities |
-| Acquisition rate | Steady-state ten-sample summaries approximately every 250 ms; verify that the cumulative overrun count stays unchanged and no exchanges fail |
-| Known distances | At least 100 averaged results at 1, 2, 5 and 10 m LOS; record absolute error distribution and missing results; instrument raw ranges separately when assessing individual sample accuracy |
+| Acquisition rate | Steady-state initiator distances approximately every 16–17 ms, responder summaries every 167 ms; check exchange IDs, cumulative overruns and errors |
+| Known distances | At least 100 individual results at 1, 2, 5 and 10 m LOS; record absolute error distribution and missing results |
 | RF and calibration | Verify antennas and per-module antenna delays; characterize RF emissions and deployment accuracy before production use |
 
 If initialization fails, inspect the reported phase (probe, IDLE_RC, initialization, PLL/PGF, normal SPI) and compare the earlier bring-up on the same board. If TX or RX fails, inspect status, IRQ activity, peer configuration and antenna orientation. Do not bypass PLL or RX calibration errors to obtain apparently plausible measurements.
@@ -85,7 +85,7 @@ If initialization fails, inspect the reported phase (probe, IDLE_RC, initializat
 
 Run `doxygen Doxyfile` from this example directory. HTML is generated under `docs/doxygen/html`. New ABTC source is documented for Doxygen and follows Zephyr-first, MISRA-C-oriented and BARR-C-oriented conventions; no formal compliance claim is made. Run the [portable host tests](../../tests/uwb/twr/README.md) for wire and mathematical validation.
 
-**Hardware testing:** ABTC has exercised the DW3110 driver and initiator/responder ranging on physical Glaz BIG hardware with NCS 3.3.0. Wire-format, time-of-flight and arithmetic-mean host tests passed, including one million samples with GCC and Clang sanitizers. The configured acquisition period is 25 ms, with a ten-sample arithmetic mean. Use the RTT timing counters to measure the actual rate, and calibrate antenna delays for the intended installation. The RTT excerpt above shows the expected output format.
+**Hardware testing:** ABTC has exercised the DW3110 driver and initiator/responder ranging on physical Glaz BIG hardware with NCS 3.3.0. Wire-format and time-of-flight host tests passed. This configuration schedules individual measurements at a 16.667 ms interval without averaging. Use the RTT timing and overrun counters to measure the actual rate, and calibrate antenna delays for the intended installation. The RTT excerpt above shows the expected output format.
 
 References: [Qorvo DW3110](https://www.qorvo.com/products/p/DW3110), [Zephyr SPI](https://docs.zephyrproject.org/latest/hardware/peripherals/spi.html), [nRF Connect SDK v3.3.0](https://github.com/nrfconnect/sdk-nrf/tree/v3.3.0).
 
