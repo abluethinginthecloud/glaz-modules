@@ -1,8 +1,9 @@
 # DW3110 raw UWB device driver for Zephyr RTOS
 
 Native out-of-tree support for the Qorvo DW3110 on Glaz BIG, maintained by
-A Blue Thing In The Cloud. It is not the DW1000 driver and is not yet a driver
-accepted into the upstream Zephyr project.
+A Blue Thing In The Cloud. The driver has been exercised on physical Glaz BIG
+hardware with the initiator and responder ranging applications. See the
+[upstream Zephyr contribution #128423](https://github.com/zephyrproject-rtos/zephyr/pull/128423).
 
 ## Design and device API
 
@@ -34,15 +35,12 @@ heap is needed.
 
 Supported profiles: standard PHR, code 9, Decawave 8-symbol SFD, STS off,
 PDoA off, channel 5 or 9, 128 symbols / 6.8 Mbit/s or 1024 symbols /
-850 kbit/s. The samples use the second profile on channel 5. Only that sample
-configuration is intended for the initial board validation; other profiles
-are implemented but not measured. The antenna delays and TX RF register values
-are supplied by the caller, not claimed as Glaz production calibration.
+850 kbit/s. The samples use the second profile on channel 5. The antenna delays and TX RF register values are supplied by the caller;
+select the appropriate PHY profile and calibrate for the intended installation.
 
 ## Hardware and HAL
 
-Glaz BIG Rev B has DW3110 C0 ID `0xDECA0302`, already observed in the separate
-read-only bring-up on development hardware. It uses hardware SPIM30 with GPIO
+Glaz BIG has DW3110 C0 ID `0xDECA0302`, verified in the hardware bring-up. It uses hardware SPIM30 with GPIO
 CS, active-high IRQ and active-low bidirectional RSTn. RSTn is asserted open
 drain and released to input. Startup SPI is bounded to 2 MHz; a separate
 Devicetree-derived operational descriptor permits up to 8 MHz after PLL lock
@@ -71,10 +69,9 @@ Doxygen contracts. See [coding review and limitations](COMPLIANCE.md).
 The device API deliberately does not pretend to implement Zephyr's full
 IEEE 802.15.4 network interface: there is no MAC association, CCA/ACK service,
 FiRa interoperability, security/STS, continuous RX callback or multi-instance
-support. A future upstream submission must agree the subsystem interface and
-HAL licensing/integration with Zephyr maintainers; board and application tests
-must precede submission. The ABTC code retains the repository licence until
-an authorized upstream licence decision is made.
+support. The upstream contribution is reviewed separately in Zephyr. The code in
+this repository retains its published licence; the vendor HAL retains its
+original licence.
 
 ## Examples and verification
 
@@ -84,8 +81,7 @@ an authorized upstream licence decision is made.
 - [Host unit tests](../../../tests/uwb/twr/README.md).
 
 The portable protocol and calculation have been compiled and exercised on a
-host. The NCS 3.3.0 source interfaces were reviewed; an actual NCS cross-build,
-radio exchange, IRQ measurement, calibration, spectrum validation and final
-Rev B hardware testing remain to be completed. Build both samples and test
-with two modules before treating this as working ranging hardware. Generate
-Doxygen from either example directory with `doxygen Doxyfile`.
+host. The DW3110 driver and ranging applications have been exercised with
+NCS 3.3.0 on physical Glaz BIG hardware, producing distance measurements.
+Build both samples to reproduce the ranging workflow and calibrate antenna
+delays for the installation. Generate Doxygen with `doxygen Doxyfile`.

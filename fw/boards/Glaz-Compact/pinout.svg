@@ -1,9 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="980" height="850" viewBox="0 0 980 850" role="img" aria-labelledby="title desc">
-<title id="title">Glaz Compact revision D castellated pad pinout</title>
+<title id="title">Glaz Compact castellated pad pinout</title>
 <desc id="desc">Top view with antenna end up; left bank L17 to L1 and right bank R1 to R17. Full accessible pin table in the accompanying README.</desc>
 <rect width="980" height="850" rx="20" fill="#071c31"/>
 <g font-family="Arial,sans-serif">
-<text x="490" y="46" fill="#fff" font-size="29" font-weight="700" text-anchor="middle">Glaz Compact · Revision D</text>
+<text x="490" y="46" fill="#fff" font-size="29" font-weight="700" text-anchor="middle">Glaz Compact</text>
 <text x="490" y="76" fill="#9bdce5" font-size="16" text-anchor="middle">TOP VIEW · ANTENNA END UP · FUNCTIONAL PINOUT</text>
 <rect x="342" y="102" width="296" height="697" rx="11" fill="#185142" stroke="#52c0a0" stroke-width="2"/>
 <rect x="365" y="122" width="250" height="90" rx="9" fill="#0b302c" stroke="#5dd8c0" stroke-dasharray="6 5"/>

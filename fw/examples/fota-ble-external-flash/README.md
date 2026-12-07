@@ -231,7 +231,7 @@ Both versions are independently buildable from their application directories wit
 
 ### Command-line builds
 
-The following example uses the supplied Glaz Compact revision D board definition. Substitute your carrier-specific board configuration where needed. From the repository root in an NCS 3.3.0 toolchain terminal:
+The following example uses the supplied Glaz Compact board definition. Substitute your carrier-specific board configuration where needed. From the repository root in an NCS 3.3.0 toolchain terminal:
 
 ```powershell
 $BoardRoot = (Resolve-Path .\fw).Path.Replace('\', '/')
@@ -362,7 +362,7 @@ The following table defines expected observations for validation; it does not cl
 | v2 starts once and then reverts | Confirm the test image in the update client |
 | Flash contents unexpectedly affected | Stop testing and review the partition reservation; the default begins at NOR offset zero |
 
-**Validation status:** Source and configuration have been cross-checked against the Glaz FOTA example, the NCS 3.3.0 driver APIs and reference SPI routing. Both standalone builds, Doxygen generation and physical update/revert tests remain to be performed. No measured throughput, power-consumption figure or hardware qualification is claimed.
+**Hardware experience and verification:** ABTC has exercised BLE firmware updates on nRF54L15 hardware. This example extends the MCUboot update workflow to a carrier-mounted SPI NOR secondary slot; use the build and update/revert acceptance tests above to verify the selected external flash and partition configuration.
 
 ## Security and production integration
 

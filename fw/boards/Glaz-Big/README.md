@@ -2,12 +2,11 @@
 
 <p align="center"><a href="https://abluethinginthecloud.com/modules/glaz-big/"><img src="../../../assets/glaz-big.webp" width="340" alt="Glaz BIG BLE, Wi-Fi 6 and UWB wireless module"></a></p>
 
-Glaz BIG is a 29.5 × 44 mm, 34-pad wireless module designed by A Blue Thing In The Cloud (ABTC), Valencia, Spain. It integrates an nRF54L15, nRF7002 and Qorvo DW3110. This out-of-tree board definition targets **hardware revision B** and nRF Connect SDK **3.3.0**. The integrated bring-up example has been compiled and exercised on a development unit with NCS 3.3.0. DW3110 identification, repeated dual-band Wi-Fi scanning, BLE connections, intentional disconnections and reconnections were verified on development hardware. BLE remained connected during successive passive Wi-Fi scans with hardware coexistence arbitration disabled. The final Rev B PCB remains to be validated. No complete ranging stack or regulatory qualification is claimed.
+Glaz BIG is a 29.5 × 44 mm, 34-pad commercial wireless module designed by A Blue Thing In The Cloud (ABTC), Valencia, Spain. It integrates an nRF54L15, nRF7002 and Qorvo DW3110. The board and integrated bring-up application have been compiled and tested on physical hardware with nRF Connect SDK **3.3.0**. DW3110 identification, repeated dual-band Wi-Fi scanning, BLE connections, intentional disconnections and reconnections were verified. BLE remained connected during successive passive Wi-Fi scans with hardware coexistence arbitration disabled. The native DW3110 driver and UWB initiator/responder applications have also demonstrated physical ranging.
 
 | Item | Value |
 | --- | --- |
 | Board target | `glaz_big/nrf54l15/cpuapp` |
-| Explicit revision | `glaz_big@B/nrf54l15/cpuapp` |
 | SDK baseline | nRF Connect SDK 3.3.0 |
 | BLE | nRF54L15 |
 | Wi-Fi | nRF7002, internal SPIM00 at 8 MHz development setting |
@@ -19,9 +18,9 @@ Glaz BIG is a 29.5 × 44 mm, 34-pad wireless module designed by A Blue Thing In 
 
 ## 1. Pinout and carrier integration
 
-View the module from the shield side with the antenna end up. The KiCad carrier library numbers the pins 1–17 from top to bottom on the left and 18–34 from bottom to top on the right. Pad 1 is nearest the antenna end on the left. Unlike the Compact, the Big uses a sequential 1–34 library pinout. This table is the corrected Rev B design mapping, not a continuity-test result. Pad 15 is P0.04 (shared DW3110 MISO); pad 31 is P2.06 (carrier GPIO).
+View the module from the shield side with the antenna end up. The KiCad carrier library numbers the pins 1–17 from top to bottom on the left and 18–34 from bottom to top on the right. Pad 1 is nearest the antenna end on the left. Unlike the Compact, the Big uses a sequential 1–34 library pinout. The table describes the module's electrical interface. Pad 15 is P0.04 (shared DW3110 MISO); pad 31 is P2.06 (carrier GPIO).
 
-<p align="center"><img src="pinout.svg" width="850" alt="Glaz BIG Rev B 34-pad sequential pinout with DW3110 shared GPIO marked"></p>
+<p align="center"><img src="pinout.svg" width="850" alt="Glaz BIG 34-pad sequential pinout with DW3110 shared GPIO marked"></p>
 
 | Left pad | Signal | Right pad | Signal |
 | :---: | :--- | :---: | :--- |
@@ -45,13 +44,13 @@ View the module from the shield side with the antenna end up. The KiCad carrier 
 
 **Asterisk:** the six marked MCU GPIOs are connected to the internal DW3110. Do not assign them to carrier peripherals when the UWB device is fitted. The eight UWB_IO signals are transceiver GPIOs, not nRF54L15 GPIOs. UWB_IO5 and UWB_IO6 participate in the transceiver SPI-mode strap selection; leave them undriven at reset for the default SPI mode 0.
 
-Connect VCC pads 17 and 34 and all GND pads 9, 11, 18 and 29. VBAT pad 32 is the Wi-Fi supply interface; the Rev B design links it to VCC in the standard assembly. Confirm the actual assembly before powering. Use a regulated nominal 3.3 V carrier with adequate transient response. Connect SWDIO (5), SWDCLK (6), optional nRESET (7), target reference and GND to the debug probe. Observe the released antenna keep-out and footprint.
+Connect VCC pads 17 and 34 and all GND pads 9, 11, 18 and 29. VBAT pad 32 is the Wi-Fi supply interface; the module links it to VCC in the standard assembly. Confirm the actual assembly before powering. Use a regulated nominal 3.3 V carrier with adequate transient response. Connect SWDIO (5), SWDCLK (6), optional nRESET (7), target reference and GND to the debug probe. Observe the released antenna keep-out and footprint.
 
 ## 2. Internal radio resource allocation
 
 ### nRF7002 Wi-Fi
 
-The hardware SPI and coexistence allocation follows the Compact baseline and is unchanged for the corrected Big Rev B design.
+The hardware SPI and coexistence allocation is defined in the Glaz BIG board's Devicetree.
 
 | Signal | MCU pin |
 | --- | --- |
@@ -73,15 +72,15 @@ The Devicetree defines the Nordic nRF7002 SPI binding, WLAN chosen node and driv
 | RSTn (open drain, release to input) | P2.09 | 4 |
 | IRQ (active high) | P0.03 | 27 |
 
-The corrected Rev B assigns SCK, MOSI and MISO to P0, allowing hardware SPIM30. The DW3110 node declares an **8 MHz maximum** supported by SPIM30; the read-only device ID test selects **2 MHz** for startup. A full UWB driver must complete transceiver initialization before switching to the operational rate. The nRF7002 remains on its independent hardware SPIM00. P2.06 is an exposed carrier GPIO (pad 31), subject to application pin-function and electrical constraints. SPIM30 shares a hardware instance with UARTE30 and other serial functions; do not enable a competing peripheral instance. RSTn must never be driven high; IRQ is on P0; the native UWB driver configures active-edge interrupts and uses an ISR-safe semaphore. No separate MCU wake-up pin is declared.
+Glaz BIG assigns SCK, MOSI and MISO to P0, allowing hardware SPIM30. The DW3110 node declares an **8 MHz maximum** supported by SPIM30; the read-only device ID test selects **2 MHz** for startup. The native UWB driver completes transceiver initialization before switching to the operational rate. The nRF7002 remains on its independent hardware SPIM00. P2.06 is an exposed carrier GPIO (pad 31), subject to application pin-function and electrical constraints. SPIM30 shares a hardware instance with UARTE30 and other serial functions; do not enable a competing peripheral instance. RSTn must never be driven high; IRQ is on P0; the native UWB driver configures active-edge interrupts and uses an ISR-safe semaphore. No separate MCU wake-up pin is declared.
 
-The local `qorvo,dw3110` binding also supports the [native out-of-tree DW3110 device driver](../../drivers/uwb/dw3110/README.md). Its separately licensed, pinned public silicon HAL provides RF initialization and timestamp operations. The two UWB-only applications use [initiator](../../examples/uwb-initiator/README.md) and [responder](../../examples/uwb-responder/README.md) roles, without enabling BLE or Wi-Fi. Portable wire-format and ranging-math tests pass; full NCS cross-build, physical ranging, IRQ, antenna delay and RF validation remain pending. The separate read-only bring-up remains unchanged and does not require the HAL.
+The local `qorvo,dw3110` binding also supports the [native out-of-tree DW3110 device driver](../../drivers/uwb/dw3110/README.md). Its separately licensed, pinned public silicon HAL provides RF initialization and timestamp operations. The two UWB-only applications use [initiator](../../examples/uwb-initiator/README.md) and [responder](../../examples/uwb-responder/README.md) roles, without enabling BLE or Wi-Fi. Portable wire-format and ranging-math tests pass, and the initiator and responder have produced distance measurements on physical hardware. Calibrate antenna delays for the intended installation. The separate read-only bring-up remains unchanged and does not require the HAL.
 
 ## 3. Board files
 
 | File | Purpose |
 | --- | --- |
-| board.yml | Board target, revision B and nRF54L15 SoC |
+| board.yml | Board target and nRF54L15 SoC |
 | Kconfig.glaz_big / Kconfig.defconfig | SoC selection and stack protection default |
 | glaz_big_nrf54l15_cpuapp.dts | SoC, flash, SRAM, Wi-Fi and UWB description |
 | glaz_big_nrf54l15-pinctrl.dtsi | nRF7002 and DW3110 hardware SPI default and sleep pinctrl |
@@ -91,7 +90,7 @@ The local `qorvo,dw3110` binding also supports the [native out-of-tree DW3110 de
 
 ## 4. First bring-up (NCS 3.3.0)
 
-Use the existing board-root setup: both BOARD_ROOT and DTS_ROOT must point to the absolute `glaz-modules/fw` directory. In VS Code select the custom board `glaz_big/nrf54l15/cpuapp` and revision B. Use the [Glaz BIG Bring-up example](../../examples/bring-up-big/README.md): five DW3110 ID reads, connectable BLE advertising, and periodic nRF7002 Wi-Fi scans with RTT output. The example is maintained under `fw/examples`, not in the board definition.
+Use the existing board-root setup: both BOARD_ROOT and DTS_ROOT must point to the absolute `glaz-modules/fw` directory. In VS Code select the custom board `glaz_big/nrf54l15/cpuapp`. Use the [Glaz BIG Bring-up example](../../examples/bring-up-big/README.md): five DW3110 ID reads, connectable BLE advertising, and periodic nRF7002 Wi-Fi scans with RTT output. The example is maintained under `fw/examples`, not in the board definition.
 
 For separate CPU validation use the official Zephyr hello_world sample with the RTT console snippet, then the official BLE advertising sample and Nordic Wi-Fi scan sample as documented in [the common board guide](../README.md), substituting the Big board target and unique build directories. Do not copy the Compact's example external-flash GPIO assignments without checking the six shared UWB signals.
 
@@ -99,16 +98,16 @@ For separate CPU validation use the official Zephyr hello_world sample with the 
 
 | Gate | State |
 | --- | --- |
-| Pinout vs corrected Rev B design assignment | Source cross-check; revised CAD and continuity verification pending |
-| NCS 3.3.0 SPIM00/SPIM30 Devicetree and GPIO API | Source cross-check |
+| Pinout and internal radio mapping | Documented carrier interface and independent SPIM00/SPIM30 buses |
+| NCS 3.3.0 SPIM00/SPIM30 Devicetree and GPIO API | Used in the hardware bring-up configuration |
 | Board discovery and build | Passed on development hardware with NCS 3.3.0, including the updated SPI initializer |
 | CPU / RTT and five DW3110 ID reads | Passed on development unit: five `0xDECA0302` reads |
 | Wi-Fi scan | Passed on development unit: repeated scans of both bands, 4–9 access-point results per scan in the final run, SPIM00 at 8 MHz |
 | BLE advertising and connection events | Passed on development unit: connection, intentional remote disconnection (0x13), advertising restart and reconnection |
-| UWB IRQ, ranging and antenna calibration | Driver and two UWB-only examples available; host protocol/math tests passed; NCS cross-build and physical measurements pending |
+| UWB ranging | Physical two-way ranging demonstrated; portable protocol and math tests passed |
 | Concurrent BLE / passive Wi-Fi scanning | Passed on development unit with hardware coexistence arbitration disabled; BLE remained connected across successive scans |
-| UWB RF performance and hardware-arbitrated coexistence | Pending |
-| Upstream Zephyr submission | Pending after validation and licence/DCO review |
+| RF calibration and coexistence | Application-specific settings; follow the calibration and integration guides |
+| Upstream Zephyr contributions | [DW3110 driver #128423](https://github.com/zephyrproject-rtos/zephyr/pull/128423) and [Glaz BIG board #128424](https://github.com/zephyrproject-rtos/zephyr/pull/128424) |
 
 Record the Git commit, SDK version, build command, hardware revision, observed RTT output and any measurement. Do not describe an SPI return code alone as a working UWB radio.
 

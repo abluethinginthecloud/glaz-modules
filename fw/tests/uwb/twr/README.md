@@ -23,7 +23,7 @@ Checks include a byte-for-byte reference REPORT vector, all four frame types,
 truncated and oversized frames, unsupported signatures and versions, invalid
 addresses, wrong PAN/role/exchange correlation, invalid timestamps, exact 40-bit encoding, independently wrapping
 clocks with +/-30 ppm offsets, asymmetric turnarounds, negative or excessive
-ranges, and products exceeding 64-bit integer capacity. Floating-point results
+ranges, products exceeding 64-bit integer capacity, and fixed-size ten-sample arithmetic means (including rounding, interrupted batches, invalid inputs, the maximum valid range and one million consecutive samples). Floating-point results
 are compared to the known synthetic propagation time, accounting for timestamp
 quantization. These checks are not a radio simulation, NCS cross-build, hardware
 calibration or MISRA compliance assessment.

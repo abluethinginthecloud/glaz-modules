@@ -26,6 +26,9 @@
 #define TWR_C_AIR 299702547.0
 
 _Static_assert(DBL_MANT_DIG >= 53, "TWR cancellation requires binary64 precision");
+_Static_assert(TWR_AVERAGE_SAMPLES <=
+	       (UINT32_MAX - TWR_AVERAGE_SAMPLES / 2U) / TWR_MAX_DISTANCE_MM,
+	       "TWR average accumulator must not overflow");
 
 /**
  * @brief Store a fixed-width unsigned little-endian integer.
@@ -241,4 +244,22 @@ int twr_distance_mm(const struct twr_triplet *initiator,
 	}
 	*distance_mm = (uint32_t)(mm + 0.5);
 	return 0;
+}
+
+bool twr_average_add(struct twr_average *average, uint32_t sample_mm, uint32_t *mean_mm)
+{
+	if ((average == NULL) || (mean_mm == NULL) || (sample_mm > TWR_MAX_DISTANCE_MM)) {
+		return false;
+	}
+
+	average->sum_mm += sample_mm;
+	++average->count;
+	if (average->count < TWR_AVERAGE_SAMPLES) {
+		return false;
+	}
+
+	/* Round the arithmetic mean to the nearest millimetre. */
+	*mean_mm = (average->sum_mm + TWR_AVERAGE_SAMPLES / 2U) / TWR_AVERAGE_SAMPLES;
+	*average = (struct twr_average){0};
+	return true;
 }

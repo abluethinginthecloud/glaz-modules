@@ -16,8 +16,8 @@
 #include <zephyr/sys/printk.h>
 #include "twr_radio.h"
 
-/** Idle time between exchanges, also gives the responder time to recover. */
-#define TWR_INTERVAL_MS 500U
+/** Target start-to-start period: 40 exchanges/s when deadlines are met. */
+#define TWR_INTERVAL_MS 25U
 
 /** Device described by the BIG board, with no hard-coded SPI/GPIO pins. */
 static const struct device *const radio = DEVICE_DT_GET(DT_NODELABEL(dw3110));
@@ -63,35 +63,73 @@ static int range_once(uint32_t exchange, uint32_t *distance_mm, const char **sta
 }
 
 /**
- * @brief Initialize the radio and publish a fresh range to SEGGER RTT.
+ * @brief Wait for the next acquisition slot without accumulating phase drift.
+ * @param[in,out] next_start_ms Absolute scheduled start time in milliseconds.
+ * @param[in,out] overruns Cumulative number of missed acquisition deadlines.
+ * @note After an overrun, allow the responder to re-arm before starting again.
+ *       Do not launch back-to-back catch-up exchanges.
+ */
+static void wait_next_exchange(int64_t *next_start_ms, uint32_t *overruns)
+{
+	const int64_t now = k_uptime_get();
+
+	*next_start_ms += (int64_t)TWR_INTERVAL_MS;
+	if (*next_start_ms <= now) {
+		++(*overruns); /* Deliberate unsigned wrap of diagnostic counter. */
+		*next_start_ms = now + (int64_t)TWR_TURNAROUND_MS;
+	}
+	(void)k_sleep(K_TIMEOUT_ABS_MS((uint64_t)*next_start_ms));
+}
+
+/**
+ * @brief Acquire at a target 40 Hz and publish ten-sample means via RTT.
  * @return Zero only if the application has stopped after an unrecoverable fault.
  */
 int main(void)
 {
 	uint32_t exchange = sys_rand32_get();
 	uint32_t distance_mm;
-	struct dw3110_info info;
+	uint32_t mean_mm;
+	uint32_t window_start_ms;
+	uint32_t overruns = 0U;
+	int64_t next_start_ms;
+	struct twr_average average = {0};
 	const char *stage = "startup";
 	int ret;
 
-	printk("Glaz BIG UWB initiator (UWB only)\n");
+	printk("Glaz BIG UWB initiator (UWB only; target 40 Hz, mean of 10)\n");
 	ret = twr_radio_start(radio);
+	next_start_ms = k_uptime_get();
+	window_start_ms = (uint32_t)next_start_ms;
 	while (ret == 0) {
 		ret = range_once(exchange, &distance_mm, &stage);
 		if (ret == 0) {
-			printk("TWR %08x: distance=%u.%03u m (%u mm)",
-			       (unsigned int)exchange, (unsigned int)(distance_mm / 1000U),
-			       (unsigned int)(distance_mm % 1000U), (unsigned int)distance_mm);
-			if (dw3110_get_info(radio, &info) == 0) {
-				printk(" irq=%u", (unsigned int)info.irq_count);
+			if (twr_average_add(&average, distance_mm, &mean_mm)) {
+				const uint32_t now_ms = k_uptime_get_32();
+				/* Unsigned subtraction tolerates uptime counter wrap. */
+				const uint32_t elapsed_ms = now_ms - window_start_ms;
+				struct dw3110_info info = {0};
+				const int info_ret = dw3110_get_info(radio, &info);
+
+				window_start_ms = now_ms;
+				printk("TWR %08x: mean=%u.%03u m (%u mm) samples=%u "
+				       "elapsed=%u ms overruns=%u irq=%u info=%d\n",
+				       (unsigned int)exchange, (unsigned int)(mean_mm / 1000U),
+				       (unsigned int)(mean_mm % 1000U), (unsigned int)mean_mm,
+				       (unsigned int)TWR_AVERAGE_SAMPLES, (unsigned int)elapsed_ms,
+				       (unsigned int)overruns, (unsigned int)info.irq_count, info_ret);
 			}
-			printk("\n");
 		} else {
-			printk("TWR %08x: no valid range\n", (unsigned int)exchange);
+			/* Never mix measurements from before and after a failed exchange. */
+			average = (struct twr_average){0};
+			printk("TWR %08x: no valid range; batch discarded\n", (unsigned int)exchange);
 			ret = twr_recover(radio, stage, ret);
+			window_start_ms = k_uptime_get_32();
 		}
 		++exchange; /* Deliberate unsigned wrap; no overlapping exchanges. */
-		k_msleep(TWR_INTERVAL_MS);
+		if (ret == 0) {
+			wait_next_exchange(&next_start_ms, &overruns);
+		}
 	}
 	printk("UWB initiator stopped: %d; reset to retry\n", ret);
 	return 0;

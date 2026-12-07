@@ -13,8 +13,8 @@
 #include <stdbool.h>
 #include <zephyr/device.h>
 
-/** Time for the peer to finish SPI readout and re-enable its receiver. */
-#define TWR_TURNAROUND_MS 10U
+/** Peer turnaround: allow SPI readout and RX re-arming. */
+#define TWR_TURNAROUND_MS 3U
 /** Bound on waiting for a peer frame in an active exchange. */
 #define TWR_PEER_TIMEOUT_MS 80U
 /** Idle responder listen window; it restarts listening on timeout. */

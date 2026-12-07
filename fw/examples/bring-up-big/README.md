@@ -10,7 +10,7 @@
 
 ## Overview
 
-This is the first integrated bring-up application for Glaz BIG Rev B. It identifies the Qorvo DW3110 via its dedicated hardware SPI controller, advertises a connectable Bluetooth LE peripheral and scans nearby Wi-Fi access points using the Nordic nRF7002. The output is available entirely over SEGGER RTT.
+This hardware-tested integrated bring-up application identifies the Qorvo DW3110 via its dedicated hardware SPI controller, advertises a connectable Bluetooth LE peripheral and scans nearby Wi-Fi access points using the Nordic nRF7002. The output is available entirely over SEGGER RTT.
 
 The example deliberately needs no Wi-Fi credentials, IP connection, UWB ranging peer, carrier LED, external flash, UART, MCUboot or application-specific Bluetooth service. Each test reports its own outcome; a UWB or BLE startup failure does not prevent the remaining tests.
 
@@ -30,9 +30,9 @@ The example deliberately needs no Wi-Fi credentials, IP connection, UWB ranging 
 | --- | :---: |
 | [Glaz UltraCompact](https://abluethinginthecloud.com/modules/glaz-ultracompact/) | No |
 | [Glaz Compact](https://abluethinginthecloud.com/modules/glaz-compact/) | No |
-| [Glaz BIG](https://abluethinginthecloud.com/modules/glaz-big/) | Yes — Rev B target |
+| [Glaz BIG](https://abluethinginthecloud.com/modules/glaz-big/) | Yes |
 
-The application requires all three integrated radios. The corrected Rev B design routes DW3110 MISO to P0.04. Rev A preproduction units require the documented carrier bridge between module pads 15 and 31 (Arduino carrier A41 pins 5 and 14, or mikroBUS J81 pins 4 and 12 on that specific carrier). In the bridged unit P2.06 must not be used by any other peripheral or shield; the application explicitly disconnects its GPIO driver. Rev B does not require the bridge. The final Rev B PCB remains to be validated. An initial development-unit test confirmed five consistent DW3110 ID reads; the exact physical rework configuration was not recorded in the supplied test log.
+The application requires all three integrated radios. Glaz BIG routes DW3110 MISO to P0.04. For internal engineering units wired with MISO on P2.06, the documented carrier bridge connects module pads 15 and 31 (Arduino carrier A41 pins 5 and 14, or mikroBUS J81 pins 4 and 12 on that specific carrier). On a bridged unit, P2.06 must not be used by another peripheral or shield; the application leaves it undriven. The commercial Glaz BIG interface does not require the bridge. Hardware testing confirmed five consistent DW3110 ID reads.
 
 ## How it works
 
@@ -62,7 +62,7 @@ The BLE callbacks run while Wi-Fi scans are in progress. UWB identification is p
 | BLE/Wi-Fi coexistence | REQ P1.05, STATUS0 P1.07, GRANT P1.04, SW_CTRL1 P1.15 |
 | DW3110 (SPIM30) | SCK P0.00, MOSI P0.01, MISO P0.04, CS P0.02 |
 | DW3110 control | RESET P2.09 (active low, release to input), IRQ P0.03 |
-| Free carrier GPIO | P2.06 (pad 31 on Rev B; unused/disconnected in this example) |
+| Free carrier GPIO | P2.06 (pad 31; unused/disconnected in this example) |
 
 The application uses the existing BIG board's Devicetree and pinctrl rather than redefining either bus. The board retains the Nordic coexistence routing, but hardware coexistence arbitration is deliberately disabled in this application (`CONFIG_NRF70_SR_COEX=n`, `CONFIG_MPSL_CX=n`) to validate independent simultaneous BLE and Wi-Fi operation using separate antennas. Applications may opt in to hardware arbitration and must validate the chosen configuration for their own RF requirements. Disabling arbitration does not eliminate potential mutual RF interference in the 2.4 GHz band. The nRF7002 stays at the board's 8 MHz development setting, and the UWB device uses 2 MHz for identification only.
 
@@ -70,7 +70,7 @@ The Wi-Fi driver uses a random locally administered MAC for this laboratory appl
 
 ## 1. Requirements
 
-- Glaz BIG Rev B (or the explicitly bridged Rev A development unit) and regulated 3.3 V carrier with SWD access.
+- Glaz BIG and regulated 3.3 V carrier with SWD access.
 - nRF Connect SDK 3.3.0 and matching toolchain.
 - VS Code with nRF Connect extension pack, SEGGER J-Link and RTT terminal.
 - nRF Connect for Mobile or another BLE client; nearby known Wi-Fi access points.
@@ -96,7 +96,7 @@ In the nRF Connect extension add the application directory `C:/Glaz/glaz-modules
 | Setting | Value |
 | --- | --- |
 | SDK/toolchain | NCS 3.3.0 |
-| Board | `glaz_big/nrf54l15/cpuapp`, revision B |
+| Board | `glaz_big/nrf54l15/cpuapp` |
 | Sysbuild | Enabled |
 | Build directory | `build/bring-up-big` or another dedicated directory |
 | Extra CMake arguments | `-DBOARD_ROOT=C:/Glaz/glaz-modules/fw` and `-DDTS_ROOT=C:/Glaz/glaz-modules/fw` |
@@ -165,11 +165,11 @@ Results vary with the environment, regulatory domain and scan timing. The next s
 | Concurrent operation | BLE remains connected while a Wi-Fi scan completes |
 | Independent failures | An incorrect DW3110 ID is reported without preventing BLE and Wi-Fi attempts |
 
-If UWB returns an incorrect ID, check the physical revision/bridge, reset, SPI signals and power. If Wi-Fi has no results, check the known nearby AP, power, generated nRF7002 DTS, scan-only mode and regulatory settings. If BLE does not advertise or reconnect, check its RTT error and Bluetooth permissions. If hardware coexistence arbitration has been enabled by a custom application, also check the COEX grant signal and its configuration. For missing RTT, verify J-Link, channel 0, and reset after attaching. No external-flash wiring is required.
+If UWB returns an incorrect ID, check the module wiring, reset, SPI signals and power. If Wi-Fi has no results, check the known nearby AP, power, generated nRF7002 DTS, scan-only mode and regulatory settings. If BLE does not advertise or reconnect, check its RTT error and Bluetooth permissions. If hardware coexistence arbitration has been enabled by a custom application, also check the COEX grant signal and its configuration. For missing RTT, verify J-Link, channel 0, and reset after attaching. No external-flash wiring is required.
 
-**Bench evidence (6 December 2026):** NCS 3.3.0 (`ba167d9f3db4`), Zephyr 4.3.99 (`fd9204a02d52`). The application built and booted; the nRF7002 bus reported 8 MHz. All five DW3110 reads returned `0xDECA0302`. Repeated passive Wi-Fi scans returned 4–9 access points across 2.4 and 5 GHz. With hardware coexistence arbitration disabled on both radios, BLE remained connected across four consecutive completed Wi-Fi scans before intentional disconnection. Repeated connections, remote-user disconnections (`0x13`) and advertising restarts were verified, including connections during a scan. No involuntary disconnections were observed in the supplied final run. L2CAP unknown-channel warnings were observed but did not prevent successful connection, scanning or reconnection. No Wi-Fi association or UWB TX/RX, IRQ or ranging test is claimed.
+**Bench evidence (6 December 2026):** NCS 3.3.0 (`ba167d9f3db4`), Zephyr 4.3.99 (`fd9204a02d52`). The application built and booted; the nRF7002 bus reported 8 MHz. All five DW3110 reads returned `0xDECA0302`. Repeated passive Wi-Fi scans returned 4–9 access points across 2.4 and 5 GHz. With hardware coexistence arbitration disabled on both radios, BLE remained connected across four consecutive completed Wi-Fi scans before intentional disconnection. Repeated connections, remote-user disconnections (`0x13`) and advertising restarts were verified, including connections during a scan. No involuntary disconnections were observed in the supplied final run. L2CAP unknown-channel warnings were observed but did not prevent successful connection, scanning or reconnection. This example covers radio identification, scanning and BLE connections. The separate [UWB ranging applications](../uwb-initiator/README.md) demonstrate physical ranging.
 
-The SPI initializer uses the non-deprecated two-argument API, with unchanged CS timing defaults and 2 MHz identification rate. The tested firmware used commit `3808f3e` with the local coexistence configuration changes now included in this example. The final Rev B PCB, linker memory report, hardware-arbitrated coexistence and full UWB RF qualification remain pending.
+The SPI initializer uses the non-deprecated two-argument API, with unchanged CS timing defaults and 2 MHz identification rate. The tested firmware used commit `3808f3e` with the local coexistence configuration changes now included in this example. The board exposes the coexistence connections for applications that enable hardware arbitration.
 
 ## Source quality and Doxygen API documentation
 

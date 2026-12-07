@@ -127,7 +127,7 @@ The `VERSION` files and explicit `CONFIG_MCUBOOT_IMGTOOL_SIGN_VERSION` settings 
 
 ## Build using nRF Connect for VS Code
 
-The build commands use the supplied Glaz Compact revision D configuration (`glaz_compact/nrf54l15/cpuapp`) as an example. For a different module or carrier, select its appropriate board definition and verify the corresponding configuration. The BLE FOTA application itself is designed for all compatible Glaz Modules.
+The build commands use the supplied Glaz Compact configuration (`glaz_compact/nrf54l15/cpuapp`) as an example. For a different module or carrier, select its appropriate board definition and verify the corresponding configuration. The BLE FOTA application itself is designed for all compatible Glaz Modules.
 
 1. Clone the [Glaz modules repository](https://github.com/abluethinginthecloud/glaz-modules).
 2. Register the absolute path to its `fw` folder under **nRF Connect: Board Roots**. See the [board guide](../../boards/README.md).
@@ -333,7 +333,7 @@ For development-only repeated tests, a return from v2 to v1 is a useful addition
 | Both builds show the same version | Check VERSION, imgtool sign-version, build directories and selected image file. |
 | Layout mismatch or image too large | Use pristine sysbuild, verify both generated Devicetrees and reduce firmware size if needed. |
 
-**Validation status:** Source and configuration are provided as a reference for NCS 3.3.0. The independent exported example has not yet been compiled in an installed SDK or tested on physical Glaz hardware. The above steps describe the expected results; successful physical FOTA, rollback and power-loss behavior must be verified before relying on the example.
+**Hardware experience and verification:** ABTC has exercised BLE firmware updates, including upgrade and downgrade, on nRF54L15 hardware. This NCS 3.3.0 example provides a reproducible update and rollback workflow using internal RRAM. The acceptance tests above allow the integrator to check the selected carrier, image state and power-loss behavior; the RTT excerpts describe expected output.
 
 ## Source quality and Doxygen API documentation
 

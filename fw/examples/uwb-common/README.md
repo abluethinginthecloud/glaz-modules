@@ -42,15 +42,28 @@ motion remain. Valid intervals must be positive and at most 100 ms; the native
 40-bit clock wraps about every 17.2 s. Products are evaluated in binary64, not
 64-bit integer arithmetic. Negative or above-200-m results are rejected, not
 clamped or replaced with a previous distance. The 200 m bound is a software
-plausibility limit, not a tested maximum range.
+plausibility limit rather than a radio range specification.
 
-The 10 ms host turnaround gives the other role time to read its timestamp and
-re-arm RX. The peer frame receive bound is 80 ms, TX 30 ms, responder idle
-listen 500 ms, and the initiator waits 500 ms between exchanges. Invalid or
-unrelated frames are discarded within the same receive deadline. The initiator
-uses an incrementing 32-bit exchange ID from a random start; the low byte is
-the MAC sequence number. This correlates exchanges but does not authenticate
-peers. Neither role uses the previous measurement as a substitute for failure.
+The 3 ms host turnaround gives the other role time to read its
+timestamp and re-arm RX. The peer frame receive bound remains 80 ms, TX 30 ms,
+and responder idle listen 500 ms. The initiator schedules exchanges at an
+absolute 25 ms start-to-start period (target 40 Hz), not a 25 ms delay after
+each completed exchange. If a deadline is missed, it records an overrun,
+allows the peer to re-arm and resynchronizes the schedule without catch-up
+bursts. Invalid or unrelated frames are discarded within the same receive
+deadline. The initiator uses an incrementing 32-bit exchange ID from a random
+start; the low byte is the MAC sequence number. This correlates exchanges
+but does not authenticate peers.
+
+The initiator accumulates exactly ten consecutive valid ranges in a fixed
+32-bit sum and count (8 bytes). Each non-overlapping batch yields a simple
+arithmetic mean rounded to the nearest millimetre, targeting four RTT results
+per second. An unsuccessful exchange discards the incomplete batch. No stale
+or invalid sample is included, and there is no median or outlier rejection
+beyond the existing protocol and distance validity checks. The responder
+reports every ten successful REPORT transmissions to reduce RTT traffic.
+Actual 40 Hz operation and 4 Hz publication depend on completing the exchanges
+within the 25 ms budget. Use the timing and overrun counters to assess the rate.
 
 ## Wire format (little endian, no FCS in software buffers)
 
@@ -86,7 +99,7 @@ SFD timeout 1001, STS off, PDoA mode 0. Reference TX RF settings are PG delay
 `0x34` and TX power register `0xFDFDFDFD`. These register values are not dBm or
 proof of regulatory compliance. Antenna delay seeds are TX=16385 and RX=16385
 DTU, configurable separately for each board through application Kconfig.
-They are not measured Glaz BIG calibration values.
+Calibrate these initial values for the antenna configuration.
 
 Start with a clear line of sight and known antenna-reference-plane separation,
 record distributions (not one sample), then calibrate antenna delays for the
@@ -99,6 +112,8 @@ positioning or collision-prevention implementation.
 ## Verification
 
 [Portable host tests](../../tests/uwb/twr/README.md) exercise serialization and
-mathematics. Actual NCS 3.3.0 build and measurements with two Glaz BIG modules
-are pending. The example uses Doxygen for the new ABTC C APIs; the separate
+mathematics and averaging. The DW3110 driver and two-way ranging workflow have
+been tested on physical Glaz BIG hardware with NCS 3.3.0. The scheduler targets
+40 acquisitions/s and four averaged results/s; use RTT timing counters to
+measure the achieved rate. The example uses Doxygen for the ABTC C APIs; the separate
 third-party HAL is unmodified. See the [driver](../../drivers/uwb/dw3110/README.md).

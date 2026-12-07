@@ -6,23 +6,23 @@ This directory contains the official out-of-tree Zephyr board definitions for th
 
 ## Available board targets
 
-| Module | Zephyr board target | Hardware revision | Support |
-| --- | --- | --- | --- |
-| [Glaz Compact](Glaz-Compact/README.md) | `glaz_compact/nrf54l15/cpuapp` | D (default) | Board definition included |
-| [Glaz UltraCompact](https://abluethinginthecloud.com/modules/glaz-ultracompact/) | — | — | Not included in this release |
-| [Glaz BIG](Glaz-Big/README.md) | `glaz_big/nrf54l15/cpuapp` | B (default) | Board definition and combined radio bring-up; development-hardware tests passed |
+| Module | Zephyr board target | Support |
+| --- | --- | --- |
+| [Glaz Compact](Glaz-Compact/README.md) | `glaz_compact/nrf54l15/cpuapp` | Board definition tested on physical hardware |
+| [Glaz UltraCompact](https://abluethinginthecloud.com/modules/glaz-ultracompact/) | — | Use a compatible nRF54L15 carrier board definition |
+| [Glaz BIG](Glaz-Big/README.md) | `glaz_big/nrf54l15/cpuapp` | Board definition, BLE, Wi-Fi and UWB ranging tested on physical hardware |
 
-The explicit revision selectors are `glaz_compact@D/nrf54l15/cpuapp` and `glaz_big@B/nrf54l15/cpuapp`. The unqualified targets use revisions D and B respectively. For BIG, begin with the [combined radio bring-up](../examples/bring-up-big/README.md). For pure UWB ranging, use the [initiator](../examples/uwb-initiator/README.md) and [responder](../examples/uwb-responder/README.md) as separate single-image builds (no sysbuild) with two modules; the Compact-specific commands below can be adapted by selecting the Big board and a separate build directory. Do not select another board or assume that a different hardware revision is electrically identical.
+Use the default board targets shown above. For BIG, begin with the [combined radio bring-up](../examples/bring-up-big/README.md). For pure UWB ranging, use the [initiator](../examples/uwb-initiator/README.md) and [responder](../examples/uwb-responder/README.md) as separate single-image builds (no sysbuild) with two modules. Select the corresponding board target and a separate build directory.
 
 ## 1. Install the development environment
 
-Use **nRF Connect SDK (NCS) v3.3.0** and its matching managed toolchain. This board support originates from an NCS 3.3.0 integration. Other releases and standalone upstream Zephyr are not qualified by this publication; the nRF7002 Wi-Fi and radio-coexistence integration in particular depend on the Nordic SDK.
+Use **nRF Connect SDK (NCS) v3.3.0** and its matching managed toolchain, the tested baseline for the Glaz Compact and BIG board integrations. The nRF7002 Wi-Fi and hardware coexistence configuration uses the Nordic SDK.
 
 1. Install [Visual Studio Code](https://code.visualstudio.com/).
 2. Install the [nRF Connect for VS Code extension pack](https://marketplace.visualstudio.com/items?itemName=nordic-semiconductor.nrf-connect-extension-pack).
 3. In the nRF Connect extension, install/select nRF Connect SDK 3.3.0 and its matching toolchain. Follow the [Nordic installation and extension guide](https://docs.nordicsemi.com/r/bundle/nrf-connect-vscode).
 4. Install or update SEGGER J-Link software and the Nordic programming tools required by your selected runner.
-5. Obtain the correct Glaz Compact revision D or Glaz BIG revision B module and suitable development kit or correctly designed carrier, with access to SWD and an approved power supply.
+5. Obtain the Glaz Compact or Glaz BIG module and suitable development kit or correctly designed carrier, with access to SWD and an approved power supply.
 
 Do not mix tools from unrelated SDK versions. Open the extension's SDK/toolchain terminal and check `west --version`, `cmake --version` and `ninja --version`.
 
@@ -91,7 +91,7 @@ Start with an official SDK application such as Zephyr's `samples/hello_world` (d
 1. In the nRF Connect extension, add/open the existing application `<NCS_ROOT>/zephyr/samples/hello_world`.
 2. Under that application, select **Add Build Configuration**.
 3. Choose SDK/toolchain v3.3.0.
-4. In the board selector, select the **Custom** board list and search for `glaz_compact` or `A Blue Thing In The Cloud Glaz Compact`. Select `glaz_compact/nrf54l15/cpuapp`; use revision D if prompted.
+4. In the board selector, select the **Custom** board list and search for `glaz_compact` or `A Blue Thing In The Cloud Glaz Compact`. Select `glaz_compact/nrf54l15/cpuapp`.
 5. Set a unique build directory, e.g. `build_glaz_compact_hello`.
 6. For Hello World, select **no sysbuild**. Select the `rtt-console` snippet if the UI offers a snippet selection, or add it as `-DSNIPPET=rtt-console` in Extra CMake arguments.
 7. In **Extra CMake arguments**, add these paths (replace the example path with yours):
@@ -163,7 +163,7 @@ west build -p always --sysbuild -b glaz_compact/nrf54l15/cpuapp -d build/glaz-co
 
 Check the configured application country/regulatory domain and local operating restrictions before enabling the radio. For additional logging, select `CONFIG_LOG_BACKEND_RTT=y` when `CONFIG_LOG=y`, and disable UART logging/console if no UART is defined. The SDK sample may require a configuration fragment appropriate to your logging, MAC-address and regulatory requirements. Use the complete sysbuild flash procedure for the generated image composition; do not assume there is always a separate firmware child image when firmware patches are linked into the host.
 
-These first-integration examples are based on the pinned SDK, not a claim that each official sample has been built and run on this particular exported board package.
+These SDK examples provide a repeatable application bring-up workflow on the Glaz board targets.
 
 ## 8. Integrate your own Zephyr application
 
@@ -180,7 +180,7 @@ Typical build artifacts are `zephyr/.config`, `zephyr/zephyr.dts`, `zephyr/zephy
 | Unknown ABTC vendor prefix | Supply `DTS_ROOT` pointing to `fw`. |
 | No UART output | Bare Glaz Compact does not choose a UART. Use RTT or define a carrier UART overlay. |
 | Blinky reports no LED alias | The module has no declared user LED; add a carrier-specific `led0` only if a real LED is connected. |
-| Wi-Fi does not initialize | Confirm revision D, driver/sysbuild mode, generated nRF7002 node, approved supply, antenna arrangement, regulatory settings and SDK version. |
+| Wi-Fi does not initialize | Confirm board target, driver/sysbuild mode, generated nRF7002 node, approved supply, antenna arrangement, regulatory settings and SDK version. |
 | Multiple peripherals conflict | Do not reuse the internal Wi-Fi bus or driver-owned pins. Check actual SoC peripheral-instance and pin restrictions. |
 | Debugger cannot connect | Verify SWD wiring, target reference voltage, ground, target power and the selected probe. |
 

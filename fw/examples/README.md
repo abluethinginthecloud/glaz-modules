@@ -10,14 +10,14 @@ The Glaz firmware examples demonstrate how to develop real embedded applications
 
 | Example | What you will learn | Glaz UltraCompact | Glaz Compact | Glaz BIG | SDK |
 | --- | --- | :---: | :---: | :---: | --- |
-| [Glaz BIG Bring-up](bring-up-big/README.md) | DW3110 identification, Wi-Fi scan and connectable BLE with RTT | No | No | Yes (Rev B target) | NCS 3.3.0 |
-| [UWB initiator](uwb-initiator/README.md) | UWB-only double-sided TWR, actual hardware timestamps, RTT distance | No | No | Yes (Rev B target) | NCS 3.3.0 |
-| [UWB responder](uwb-responder/README.md) | UWB-only addressed ranging exchanges and timestamp reports | No | No | Yes (Rev B target) | NCS 3.3.0 |
+| [Glaz BIG Bring-up](bring-up-big/README.md) | DW3110 identification, Wi-Fi scan and connectable BLE with RTT | No | No | Yes | NCS 3.3.0 |
+| [UWB initiator](uwb-initiator/README.md) | UWB-only double-sided TWR, actual hardware timestamps, RTT distance | No | No | Yes | NCS 3.3.0 |
+| [UWB responder](uwb-responder/README.md) | UWB-only addressed ranging exchanges and timestamp reports | No | No | Yes | NCS 3.3.0 |
 | [Secure Boot](secure-boot/README.md) | NSIB / MCUboot, Ed25519 signing, KMU, first installation using J-Link | Yes | Yes | Yes | NCS 3.3.0 |
 | [Bluetooth LE FOTA (BLE DFU)](fota-ble/README.md) | Two versions, on-demand MCUmgr/SMP over BLE, RRAM slot swap, RTT | Yes | Yes | Yes | NCS 3.3.0 |
 | [Bluetooth LE FOTA with External Flash](fota-ble-external-flash/README.md) | Generic SFDP SPI NOR secondary slot, two BLE FOTA versions, internal RRAM execution | Yes* | Yes* | Yes* | NCS 3.3.0 |
 
-**Yes** indicates compatibility with the module's hardware capabilities. *The external-flash example requires a compatible external SPI NOR connected on the carrier. Secure Boot and both BLE FOTA examples rely on the shared Nordic nRF54L15 and do not require Wi-Fi or UWB. BIG Bring-up requires both additional radios. The UWB-only examples require two BIG modules, use the [shared native DW3110 driver](../drivers/uwb/dw3110/README.md), and explicitly disable BLE and Wi-Fi. Their host wire/math tests pass; NCS cross-build and physical UWB validation remain pending. Module compatibility is independent of the availability of a dedicated board definition in this repository. Hardware validation is reported separately in each example.
+**Yes** indicates compatibility with the module's hardware capabilities. *The external-flash example requires a compatible external SPI NOR connected on the carrier. Secure Boot and both BLE FOTA examples rely on the shared Nordic nRF54L15 and do not require Wi-Fi or UWB. BIG Bring-up requires both additional radios. The UWB-only examples require two BIG modules, use the [shared native DW3110 driver](../drivers/uwb/dw3110/README.md), and explicitly disable BLE and Wi-Fi. Their host wire/math tests pass and UWB ranging has been demonstrated on physical Glaz BIG hardware. Module compatibility is independent of the availability of a dedicated board definition in this repository. The example guides describe the test procedures and hardware requirements.
 
 Future examples must list their required hardware and module compatibility explicitly. For example, an OTA firmware update over the nRF7002 Wi-Fi interface would target Compact and BIG, not UltraCompact. This is a compatibility rule for future examples, not an announcement of an existing Wi-Fi FOTA example.
 
@@ -35,7 +35,7 @@ The examples use a consistent ABTC file attribution format, Doxygen-compatible C
 
 Start with the [Glaz board support and VS Code setup guide](../boards/README.md). It explains SDK installation, custom board discovery, the `nrf-connect.boardRoots` setting and selection of the appropriate board target.
 
-For example, the supplied Glaz Compact revision D board definition uses the target:
+For example, the supplied Glaz Compact board definition uses the target:
 
 ```text
 glaz_compact/nrf54l15/cpuapp

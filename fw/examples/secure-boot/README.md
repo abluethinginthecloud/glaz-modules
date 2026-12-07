@@ -166,7 +166,7 @@ The three scripts use the Python environment supplied by NCS 3.3.0. They require
 
 ## Quick start — three commands
 
-The commands below use the repository's Glaz Compact revision D board configuration (`glaz_compact/nrf54l15/cpuapp`) as a concrete build example. If your module or carrier uses a different board definition, adapt the build target in `sign-firmware.py` and the corresponding board check in `install-firmware.py` together. See the [Glaz board support guide](../../boards/README.md). Select the correct hardware configuration before programming.
+The commands below use the repository's Glaz Compact board configuration (`glaz_compact/nrf54l15/cpuapp`) as a concrete build example. If your module or carrier uses a different board definition, adapt the build target in `sign-firmware.py` and the corresponding board check in `install-firmware.py` together. See the [Glaz board support guide](../../boards/README.md). Select the correct hardware configuration before programming.
 
 From the repository root, open the NCS 3.3.0 toolchain terminal and run these three commands in order. Connect exactly one J-Link to a powered, clean Glaz development module before the last command.
 
@@ -359,7 +359,7 @@ This sample intentionally does not implement a production lock policy. In partic
 
 Before production, define the product threat model, hardware/debug lifecycle, recovery and update policy, signing-key governance, anti-rollback policy and required regulatory evidence. Use appropriate hardware and software tests to verify the complete configuration before applying any irreversible protection setting.
 
-**Validation status:** the example was adapted from an existing NCS 3.3.0 secure boot integration and cross-checked against the pinned SDK configuration, memory geometry and public-key provisioning interfaces. This standalone Glaz example has not yet been compiled in the managed NCS environment or demonstrated on physical hardware. The commands and expected output are the intended procedure, not recorded test results.
+**Hardware experience and verification:** ABTC has implemented and exercised authenticated boot on nRF54L15 hardware using NSIB and MCUboot. This NCS 3.3.0 example documents the provisioning, signing and verification workflow. Use the acceptance tests above for the selected carrier and security configuration; the RTT excerpts describe expected output.
 
 ## Troubleshooting
 

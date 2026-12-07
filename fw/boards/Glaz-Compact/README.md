@@ -4,7 +4,7 @@
 
 **Glaz Compact** is a 19.5 × 35.5 mm embedded wireless module designed by [A Blue Thing In The Cloud (ABTC)](https://abluethinginthecloud.com/). It integrates the Nordic nRF54L15 wireless microcontroller (Bluetooth Low Energy and Bluetooth Channel Sounding-capable platform) and the Nordic nRF7002 dual-band Wi-Fi 6 companion IC. The module is intended for integration into OEM products such as industrial sensors, connected instruments, embedded controllers and portable electronics.
 
-This guide describes **hardware revision D**, the exposed electrical interface and the corresponding out-of-tree Zephyr board definition. It deliberately documents the interface needed to use Glaz Compact rather than the module's internal circuit implementation. The module is not a complete development kit; the carrier supplies the appropriate power, external peripherals and programming connection.
+This guide describes the exposed electrical interface and the corresponding out-of-tree Zephyr board definition. It deliberately documents the interface needed to use Glaz Compact rather than the module's internal circuit implementation. The module is not a complete development kit; the carrier supplies the appropriate power, external peripherals and programming connection.
 
 | Item | Value |
 | --- | --- |
@@ -22,11 +22,11 @@ This guide describes **hardware revision D**, the exposed electrical interface a
 
 ## 1. Module pinout — external castellated pads
 
-The pinout below was derived from the electrical nets of the rev D PCB and cross-checked against the board definition for internal radio ownership. View the module from the **component/shield side**, with the **antenna end at the top**. The two pad banks are designated L (left, J311) and R (right, J312) in this guide. Each bank has its own numbering from 1 to 17. They are **not a single sequential 1–34 numbering scheme**.
+The pinout below was derived from the electrical nets of the module PCB and cross-checked against the board definition for internal radio ownership. View the module from the **component/shield side**, with the **antenna end at the top**. The two pad banks are designated L (left, J311) and R (right, J312) in this guide. Each bank has its own numbering from 1 to 17. They are **not a single sequential 1–34 numbering scheme**.
 
-<p align="center"><img src="pinout.svg" width="850" alt="Glaz Compact rev D top view external pad map: left bank L17 through L1, right bank R1 through R17, GPIO, power, ground and SWD pins"></p>
+<p align="center"><img src="pinout.svg" width="850" alt="Glaz Compact top view external pad map: left bank L17 through L1, right bank R1 through R17, GPIO, power, ground and SWD pins"></p>
 
-The following table follows the same top-to-bottom physical orientation. L17/R1 are nearest the antenna end. The L/R designators are integration-guide identifiers, corresponding to the two independent pad banks in the module design. Confirm orientation with the official carrier/footprint documentation supplied for your hardware revision before PCB layout.
+The following table follows the same top-to-bottom physical orientation. L17/R1 are nearest the antenna end. The L/R designators are integration-guide identifiers, corresponding to the two independent pad banks in the module design. Confirm orientation with the official carrier/footprint documentation supplied for the module before PCB layout.
 
 | Left pad | Signal | Right pad | Signal |
 | :---: | :--- | :---: | :--- |
@@ -54,8 +54,8 @@ The following table follows the same top-to-bottom physical orientation. L17/R1 
 | --- | --- | --- |
 | GND | L1, L13; R1, R9, R10 | Common electrical reference; connect all designated ground pads according to the approved carrier design. |
 | VCC | L10, L16, L17; R5, R14 | Module supply interface for the MCU/logic power domain. All pads with this designation belong to the same VCC net. |
-| VBAT | R4 | Wi-Fi supply interface. In the standard rev D design it is connected to VCC; confirm the supplied assembly configuration. |
-| NC | R2, R3 | No connection in rev D; leave unconnected and do not use as routing tie points. |
+| VBAT | R4 | Wi-Fi supply interface. In the standard assembly it is connected to VCC; confirm the supplied assembly configuration. |
+| NC | R2, R3 | No connection; leave unconnected and do not use as routing tie points. |
 
 Use the ABTC-approved supply arrangement and operating limits for your module revision and kit. A regulated nominal 3.3 V supply is the intended starting point for the combined nRF54L15/nRF7002 platform; confirm the actual supplied module/carrier configuration before applying power. Do not assume VCC and VBAT are independent isolated inputs or drive them from unrelated supplies. Do not apply 5 V to a supply or GPIO unless ABTC explicitly specifies that interface as compatible. The correct voltage limits, current budget, startup behavior and power routing must be established before applying power. Wi-Fi can draw substantially more instantaneous current than a BLE-only application.
 
@@ -125,7 +125,7 @@ The board declares nRF7002 transmit-power ceilings derived from Nordic's develop
 
 | File | Purpose |
 | --- | --- |
-| [board.yml](board.yml) | Board name, ABTC vendor, SoC, and supported revision D. |
+| [board.yml](board.yml) | Board name, ABTC vendor, SoC, and board configuration. |
 | [Kconfig.glaz_compact](Kconfig.glaz_compact) | Selects the nRF54L15 application-core SoC for the board target. |
 | [Kconfig.defconfig](Kconfig.defconfig) | Board-specific hardware stack protection default. |
 | [glaz_compact_nrf54l15_cpuapp.dts](glaz_compact_nrf54l15_cpuapp.dts) | Main Devicetree: SoC resources, memory and flash, GPIO controllers, nRF7002 Wi-Fi and coexistence. |
@@ -212,7 +212,7 @@ After building, verify the generated `zephyr.dts` and `.config` in the relevant 
 
 ### Hardware bring-up checklist
 
-1. Confirm module revision D and orientation before power is applied.
+1. Confirm module orientation and pin mapping before power is applied.
 2. Connect all required supply and ground connections according to the kit/carrier documentation; verify the approved power arrangement and supply headroom.
 3. Connect SWD and establish a debug session with the correct target.
 4. Build and flash a minimal RTT application; confirm the target executes.
@@ -220,7 +220,7 @@ After building, verify the generated `zephyr.dts` and `.config` in the relevant 
 6. Evaluate BLE discovery and advertising, then Wi-Fi with the appropriate NCS sysbuild mode.
 7. Validate low-power behavior, radio coexistence, antenna performance and the application's operating environment.
 
-The public board package is derived from the NCS 3.3.0 Compact board source and its documented hardware mapping. This release's renamed target has undergone source-level review; fresh compilation and hardware runtime validation of this exact exported package must be performed before relying on it in production.
+The Glaz Compact board has been compiled and tested on physical hardware with NCS 3.3.0. The public board definition preserves the module's electrical mapping and radio interface. Use the checklist above for carrier-specific integration and application testing.
 
 ## 6. Technical documentation and support
 

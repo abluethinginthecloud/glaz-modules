@@ -180,11 +180,53 @@ static void test_math(void)
 	}
 }
 
+/** @brief Verify fixed-size arithmetic means, rounding, reset and maximum range. */
+static void test_average(void)
+{
+	struct twr_average average = {0};
+	uint32_t mean_mm = 123U;
+
+	for (uint32_t i = 0U; i < TWR_AVERAGE_SAMPLES - 1U; ++i) {
+		assert(!twr_average_add(&average, 1000U + i, &mean_mm));
+		assert(mean_mm == 123U);
+	}
+	assert(!twr_average_add(&average, TWR_MAX_DISTANCE_MM + 1U, &mean_mm));
+	assert(average.count == TWR_AVERAGE_SAMPLES - 1U);
+	assert(twr_average_add(&average, 1009U, &mean_mm));
+	assert(mean_mm == 1005U);
+	assert((average.count == 0U) && (average.sum_mm == 0U));
+
+	/* Simulate a failed exchange discarding an incomplete batch. */
+	assert(!twr_average_add(&average, 1U, &mean_mm));
+	average = (struct twr_average){0};
+	for (uint32_t i = 0U; i < TWR_AVERAGE_SAMPLES; ++i) {
+		const bool ready = twr_average_add(&average, TWR_MAX_DISTANCE_MM, &mean_mm);
+
+		assert(ready == (i == TWR_AVERAGE_SAMPLES - 1U));
+	}
+	assert(mean_mm == TWR_MAX_DISTANCE_MM);
+	assert((average.count == 0U) && (average.sum_mm == 0U));
+	assert(!twr_average_add(NULL, 1U, &mean_mm));
+	assert(!twr_average_add(&average, 1U, NULL));
+
+	/* One million consecutive samples: no accumulation across batches. */
+	for (uint32_t i = 0U; i < 1000000U; ++i) {
+		const bool ready = twr_average_add(&average, 1234U, &mean_mm);
+
+		assert(ready == ((i % TWR_AVERAGE_SAMPLES) == TWR_AVERAGE_SAMPLES - 1U));
+		if (ready) {
+			assert(mean_mm == 1234U);
+		}
+	}
+	assert((average.count == 0U) && (average.sum_mm == 0U));
+}
+
 /** @brief Run the portable unit tests. @return 0 when all assertions pass. */
 int main(void)
 {
 	test_wire();
 	test_math();
-	(void)puts("PASS: TWR wire format, malformed frames, independent clocks, wrap and ToF bounds");
+	test_average();
+	(void)puts("PASS: TWR wire, clocks, wrap, ToF bounds and 1000000-sample averaging");
 	return 0;
 }

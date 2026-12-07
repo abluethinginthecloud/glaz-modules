@@ -24,7 +24,7 @@
 	};
 
 
-	/* Glaz Compact revision D: nRF54L15 / nRF7002.
+	/* Glaz Compact: nRF54L15 / nRF7002.
 	 * Power controls: IOVDD enable P1.08, BUCKEN P1.06, IRQ P1.14.
 	 * The nRF70 driver exclusively owns the three control GPIOs above.
 	 *

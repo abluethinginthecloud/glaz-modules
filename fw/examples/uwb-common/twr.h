@@ -28,6 +28,14 @@
 #define TWR_MAX_INTERVAL_DTU UINT64_C(6389760000)
 /** Upper plausibility bound for the example, not a radio-range guarantee. */
 #define TWR_MAX_DISTANCE_MM 200000U
+/** Number of valid ranges in each non-overlapping arithmetic mean. */
+#define TWR_AVERAGE_SAMPLES 10U
+
+/** @brief Fixed-memory accumulator for a batch of valid ranges. */
+struct twr_average {
+	uint32_t sum_mm; /**< Sum of the current batch in millimetres. */
+	uint32_t count;  /**< Number of accepted ranges in the current batch. */
+};
 
 /** @brief Frame identifiers for a four-frame exchange. */
 enum twr_type {
@@ -99,6 +107,17 @@ bool twr_matches(const struct twr_message *message, enum twr_type type, uint16_t
  */
 int twr_distance_mm(const struct twr_triplet *initiator,
 		    const struct twr_triplet *responder, uint32_t *distance_mm);
+
+/**
+ * @brief Add one valid distance to a non-overlapping ten-sample mean.
+ * @param[in,out] average Zero-initialized accumulator; reset after each mean.
+ * @param sample_mm Valid distance in millimetres.
+ * @param[out] mean_mm Rounded arithmetic mean, written only on completion.
+ * @return True when exactly ten samples have been accumulated; false otherwise.
+ * @note Invalid input leaves the accumulator unchanged. The caller must reset
+ *       the accumulator when a failed exchange invalidates a partial batch.
+ */
+bool twr_average_add(struct twr_average *average, uint32_t sample_mm, uint32_t *mean_mm);
 
 /** @} */
 #endif /* GLAZ_EXAMPLES_UWB_TWR_H_ */

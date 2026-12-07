@@ -21,9 +21,10 @@ static const struct device *const radio = DEVICE_DT_GET(DT_NODELABEL(dw3110));
 /**
  * @brief Wait for a POLL, complete the corresponding RESPONSE/FINAL/REPORT.
  * @param[out] stage Last operation, for diagnostics; NULL for normal idle timeout.
+ * @param[in,out] report_count Successful reports since the last RTT summary.
  * @return 0 for a completed exchange or normal idle; negative errno otherwise.
  */
-static int respond_once(const char **stage)
+static int respond_once(const char **stage, uint32_t *report_count)
 {
 	const uint16_t self = (uint16_t)CONFIG_GLAZ_UWB_RESPONDER_ID;
 	const uint16_t peer = (uint16_t)CONFIG_GLAZ_UWB_INITIATOR_ID;
@@ -31,7 +32,6 @@ static int respond_once(const char **stage)
 	struct twr_message poll;
 	struct twr_message final;
 	uint64_t report_tx;
-	struct dw3110_info info;
 	int ret;
 
 	*stage = "POLL RX";
@@ -40,6 +40,7 @@ static int respond_once(const char **stage)
 	if (ret == -ETIMEDOUT) {
 		/* Normal listening state: no peer, no false error or RTT spam. */
 		*stage = NULL;
+		*report_count = 0U;
 		return 0;
 	}
 	if (ret == 0) {
@@ -59,11 +60,16 @@ static int respond_once(const char **stage)
 		ret = twr_send(radio, TWR_REPORT, self, peer, poll.exchange, &local, &report_tx);
 	}
 	if (ret == 0) {
-		printk("TWR %08x: timestamp report sent", (unsigned int)poll.exchange);
-		if (dw3110_get_info(radio, &info) == 0) {
-			printk(" irq=%u", (unsigned int)info.irq_count);
+		++(*report_count);
+		if (*report_count == TWR_AVERAGE_SAMPLES) {
+			struct dw3110_info info = {0};
+			const int info_ret = dw3110_get_info(radio, &info);
+
+			printk("TWR %08x: %u timestamp reports sent irq=%u info=%d\n",
+			       (unsigned int)poll.exchange, (unsigned int)*report_count,
+			       (unsigned int)info.irq_count, info_ret);
+			*report_count = 0U;
 		}
-		printk("\n");
 	}
 	return ret;
 }
@@ -75,6 +81,7 @@ static int respond_once(const char **stage)
 int main(void)
 {
 	const char *stage = "startup";
+	uint32_t report_count = 0U;
 	int ret;
 
 	printk("Glaz BIG UWB responder (UWB only)\n");
@@ -83,8 +90,9 @@ int main(void)
 		printk("Listening for UWB POLL frames\n");
 	}
 	while (ret == 0) {
-		ret = respond_once(&stage);
+		ret = respond_once(&stage, &report_count);
 		if (ret != 0) {
+			report_count = 0U;
 			ret = twr_recover(radio, stage, ret);
 			k_msleep(10);
 		}

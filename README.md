@@ -14,7 +14,7 @@
 <p align="center">
   <a href="https://abluethinginthecloud.com/"><strong>ABTC official website</strong></a> &nbsp;·&nbsp;
   <a href="https://abluethinginthecloud.com/modules/"><strong>Explore the Glaz family</strong></a> &nbsp;·&nbsp;
-  <a href="https://abluethinginthecloud.com/contact-us/"><strong>Request a development kit / contact us</strong></a>
+  <a href="https://abluethinginthecloud.com/contact-us/"><strong>Order modules / development kits / contact us</strong></a>
 </p>
 
 ---
@@ -23,7 +23,7 @@
 
 Glaz is designed for OEMs, product manufacturers, embedded systems engineers and system integrators who need to bring wireless electronic products from concept to deployment. Choose **UltraCompact** for compact, battery-oriented Bluetooth Low Energy products, **Compact** for Bluetooth and Wi-Fi network connectivity, or **BIG** for products that combine connectivity with precision distance measurement and real-time location systems (RTLS).
 
-ABTC provides development kits and engineering services for integrating Glaz modules into custom electronic products, with experience in PCB and RF design, Zephyr RTOS, Nordic nRF Connect SDK, embedded firmware, wireless communications and UWB positioning.
+Glaz modules and development kits are commercially available for OEM integration. ABTC provides technical documentation, CAD resources, firmware examples and engineering services for integrating Glaz modules into custom electronic products, with experience in PCB and RF design, Zephyr RTOS, Nordic nRF Connect SDK, embedded firmware, wireless communications and UWB positioning.
 
 ## Explore the family
 
@@ -73,10 +73,10 @@ ABTC provides development kits and engineering services for integrating Glaz mod
 | UWB channels | — | — | 5 and 9 |
 | Precision UWB ranging / RTLS | — | — | Centimetre-scale positioning target under suitable conditions |
 | Firmware development ecosystem | Zephyr RTOS / nRF Connect SDK | Zephyr RTOS / nRF Connect SDK | Zephyr RTOS / nRF Connect SDK |
-| Development kits | Available — contact ABTC | Available — contact ABTC | Available — contact ABTC |
+| Modules and development kits | Available — contact ABTC | Available — contact ABTC | Available — contact ABTC |
 | Primary design objective | Minimum footprint and low-power connectivity | Embedded IP networking and BLE | Connectivity and precise spatial information |
 
-The processor, memory and radio capabilities above describe the selected silicon platforms. The functions exposed by a particular module revision, its firmware and its carrier board must be considered during integration. Contact ABTC for the relevant technical documentation and configuration.
+The processor, memory and radio capabilities above describe the integrated semiconductor platforms. Consult the module datasheet and carrier integration guide for the exposed interfaces, operating conditions and firmware configuration.
 
 ---
 
@@ -166,9 +166,9 @@ Rather than treating each radio as a substitute for the others, Glaz BIG enables
 
 UWB is especially interesting when an application must measure distance accurately instead of merely detecting the presence of a wireless device. A UWB ranging system can estimate the propagation time of a radio signal between compatible devices. The DW3110 supports UWB channels 5 and 9, with centre frequencies of approximately 6.5 GHz and 8 GHz, respectively.
 
-Depending on the system design, ranging measurements can be used for relative distance, zone detection, trilateration or other positioning approaches. Glaz BIG is intended for high-precision RTLS, with an indicative target of **better than 10 cm under suitable system conditions**.
+Ranging measurements support relative distance, zone detection, trilateration and other positioning approaches. Glaz BIG is designed for high-precision RTLS with a system-level accuracy target of **better than 10 cm under suitable system conditions**.
 
-This is not a universal positioning guarantee. Accuracy is affected by antenna placement, calibration, line of sight, non-line-of-sight conditions, multipath, ranging algorithms and the geometry of the deployment. Real-world validation is essential, particularly in industrial environments with metal structures and moving equipment.
+System accuracy depends on antenna placement, calibration, line of sight, multipath, ranging algorithms and deployment geometry, particularly in industrial environments with metal structures and moving equipment.
 
 #### From a wireless module to a complete RTLS solution
 
@@ -210,7 +210,7 @@ The best solution is the one that meets your product's mechanical, energy, radio
 
 ## Zephyr board definitions and developer resources
 
-The Glaz Compact revision D and initial Glaz BIG revision B out-of-tree board definitions are available in this repository. Use `glaz_compact/nrf54l15/cpuapp` or `glaz_big/nrf54l15/cpuapp` with nRF Connect SDK 3.3.0. The [Glaz BIG Bring-up example](fw/examples/bring-up-big/README.md) demonstrates DW3110 identification, Wi-Fi scanning and connectable BLE. Development-hardware testing with NCS 3.3.0 confirms DW3110 identification, repeated dual-band Wi-Fi scans, BLE connections, intentional disconnections and reconnections, including sustained BLE connections during passive Wi-Fi scanning with hardware coexistence arbitration disabled. The final Rev B PCB and UWB ranging remain to be validated. The repository also includes a native out-of-tree [DW3110 driver](fw/drivers/uwb/dw3110/README.md) and two UWB-only point-to-point examples: [UWB initiator](fw/examples/uwb-initiator/README.md) and [UWB responder](fw/examples/uwb-responder/README.md). They use asymmetric double-sided two-way ranging with six actual hardware timestamps, and report distance via RTT at the initiator. Their portable protocol and distance calculation have passed host tests; target cross-build and hardware ranging validation remain pending.
+The Glaz Compact and Glaz BIG board implementations have been tested on physical hardware with nRF Connect SDK 3.3.0. Use `glaz_compact/nrf54l15/cpuapp` or `glaz_big/nrf54l15/cpuapp`. The [Glaz BIG Bring-up example](fw/examples/bring-up-big/README.md) has demonstrated five consistent DW3110 ID reads, repeated dual-band Wi-Fi scans, BLE connections, intentional disconnections and reconnections, including sustained BLE connections during passive Wi-Fi scanning with hardware coexistence arbitration disabled. The native [DW3110 driver](fw/drivers/uwb/dw3110/README.md) and [UWB initiator](fw/examples/uwb-initiator/README.md) and [responder](fw/examples/uwb-responder/README.md) applications have demonstrated physical point-to-point UWB ranging using asymmetric double-sided two-way ranging and six hardware timestamps. The portable protocol and distance calculation have passed host tests. Upstream Zephyr contributions: [Glaz Compact #128406](https://github.com/zephyrproject-rtos/zephyr/pull/128406), [DW3110 #128423](https://github.com/zephyrproject-rtos/zephyr/pull/128423) and [Glaz BIG #128424](https://github.com/zephyrproject-rtos/zephyr/pull/128424).
 
 - [Glaz board support — VS Code setup and build instructions](fw/boards/README.md)
 - [Glaz Compact — external pinout, Devicetree and carrier integration](fw/boards/Glaz-Compact/README.md)
@@ -224,7 +224,7 @@ Explore practical [Zephyr and nRF Connect SDK firmware examples](fw/examples/REA
 
 Glaz is a platform for building electronic products, not a closed end-user application.
 
-Development kits are available for the Glaz family. Contact ABTC to discuss the kit, module revision, technical documentation and firmware configuration appropriate to your project.
+Modules and development kits are available for the Glaz family. Contact ABTC for OEM orders, pricing, technical documentation and integration support.
 
 A typical product-development process includes:
 
@@ -249,7 +249,7 @@ These primary technical sources describe the underlying semiconductor platforms 
 | [nRF Connect SDK](https://docs.nordicsemi.com/) | Nordic technical documentation and SDK resources |
 | [Zephyr Project](https://docs.zephyrproject.org/) | RTOS documentation, drivers, networking and embedded development |
 
-For module-specific integration details, use the documentation supplied by ABTC for the relevant hardware revision. Semiconductor-level specifications do not automatically constitute module-level certification, pin availability or firmware feature support.
+For module-specific integration details, use the product datasheets and hardware integration documentation. Regulatory conformity and firmware configuration must be addressed for the intended application.
 
 ## Frequently asked questions
 

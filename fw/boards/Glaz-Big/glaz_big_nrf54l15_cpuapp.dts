@@ -25,7 +25,7 @@
 	};
 
 
-	/* Glaz BIG revision B: nRF54L15 / nRF7002.
+	/* Glaz BIG: nRF54L15 / nRF7002.
 	 * Power controls: IOVDD enable P1.08, BUCKEN P1.06, IRQ P1.14.
 	 * The nRF70 driver exclusively owns the three control GPIOs above.
 	 *
@@ -85,7 +85,7 @@
 };
 
 
-/* Glaz BIG Rev B: UWB uses SPIM30 with all SPI bus signals on P0.
+/* Glaz BIG: UWB uses SPIM30 with all SPI bus signals on P0.
  * CS is driven by the SPI controller. IRQ and RSTn are independent GPIOs.
  * SPIM30 supports up to 8 MHz; use a lower rate during DW3110 startup.
  */
