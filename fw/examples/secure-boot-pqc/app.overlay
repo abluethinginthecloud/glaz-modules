@@ -1,0 +1,19 @@
+/**
+ * @file
+ * @brief Application Devicetree overlay selecting the executable partition.
+ * @author Javier Longares Abaiz
+ * @par Contact
+ * j.longares@abluethinginthecloud.com
+ * @par Website
+ * https://abluethinginthecloud.com/
+ * Copyright (c) 2026 A Blue Thing In The Cloud S.L.U.
+ * SPDX-License-Identifier: LicenseRef-ABTC-Proprietary
+ */
+
+#include "layout.dtsi"
+
+/ {
+    chosen {
+        zephyr,code-partition = &slot0_partition;
+    };
+};

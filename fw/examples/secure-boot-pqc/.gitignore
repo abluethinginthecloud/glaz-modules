@@ -1,0 +1,8 @@
+__pycache__/
+build*/
+*.pem
+*.seed
+glaz_pub.h
+*.hex
+*.bin
+.venv/

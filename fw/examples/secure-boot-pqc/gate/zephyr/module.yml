@@ -1,0 +1,3 @@
+name: glaz_pqc_gate
+build:
+  cmake: .

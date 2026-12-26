@@ -1,0 +1,24 @@
+/**
+ * @file
+ * @brief MCUboot Devicetree overlay and executable partition selection.
+ * @author Javier Longares Abaiz
+ * @par Contact
+ * j.longares@abluethinginthecloud.com
+ * @par Website
+ * https://abluethinginthecloud.com/
+ * Copyright (c) 2026 A Blue Thing In The Cloud S.L.U.
+ * SPDX-License-Identifier: LicenseRef-ABTC-Proprietary
+ */
+
+#include <zephyr/dt-bindings/regulator/nrf5x.h>
+#include "../layout.dtsi"
+
+/ {
+    chosen {
+        zephyr,code-partition = &boot_partition;
+    };
+};
+
+&vregmain {
+    regulator-initial-mode = <NRF5X_REG_MODE_LDO>;
+};

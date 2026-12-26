@@ -1,0 +1,8 @@
+# Copyright (c) 2026 A Blue Thing In The Cloud S.L.U.
+# SPDX-License-Identifier: LicenseRef-ABTC-Proprietary
+if(NOT SB_CONFIG_MCUBOOT_MODE_SINGLE_APP OR NOT SB_CONFIG_BOOT_SIGNATURE_TYPE_ED25519
+   OR SB_CONFIG_SECURE_BOOT_APPCORE OR SB_CONFIG_MCUBOOT_SIGNATURE_USING_KMU
+   OR NOT EXISTS "${SB_CONFIG_BOOT_SIGNATURE_KEY_FILE}"
+   OR SB_CONFIG_BOOT_SIGNATURE_KEY_FILE MATCHES "root-ed25519.pem$")
+  message(FATAL_ERROR "Use the documented single-slot lab profile with your own Ed25519 key")
+endif()

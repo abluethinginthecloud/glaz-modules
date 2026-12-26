@@ -218,6 +218,12 @@ The Glaz Compact and Glaz BIG board implementations have been tested on physical
 
 ## Glaz firmware examples
 
+### Post-quantum secure boot on Glaz UltraCompact, Glaz Compact and Glaz BIG
+
+The [nRF54L15 post-quantum secure boot example](fw/examples/secure-boot-pqc/README.md) combines Ed25519 and ML-DSA-65 firmware signing with MCUboot and Zephyr RTOS. Follow the [VS Code build and flash guide](fw/examples/secure-boot-pqc/README.md#2-build-and-flash-in-vs-code), inspect [boot time and memory measurements](fw/examples/secure-boot-pqc/README.md#boot-time-and-memory-measurements) from Glaz BIG and run a [single-bit signature rejection test](fw/examples/secure-boot-pqc/README.md#4-test-signature-rejection-and-recovery).
+
+### Secure boot provisioning and Bluetooth LE firmware updates
+
 Explore practical [Zephyr and nRF Connect SDK firmware examples](fw/examples/README.md) for Glaz modules. The first example demonstrates [Secure Boot on Glaz Modules](fw/examples/secure-boot/README.md), using NSIB, MCUboot, Ed25519 signatures, nRF54L15 KMU verification keys and a J-Link development provisioning workflow, with guidance on the EU Cyber Resilience Act (CRA). The [Bluetooth LE FOTA / BLE DFU example](fw/examples/fota-ble/README.md) demonstrates two independent application versions, on-demand MCUmgr/SMP advertising, internal-RRAM MCUboot updates and RTT diagnostics on the Nordic nRF54L15 with NCS 3.3.0, without a production secure-boot chain. The [Bluetooth LE FOTA with External Flash example](fw/examples/fota-ble-external-flash/README.md) demonstrates a generic runtime-SFDP SPI NOR secondary slot with MCUboot and BLE DFU, keeping the executable in internal RRAM. All three examples are compatible with Glaz UltraCompact, Glaz Compact and Glaz BIG; the external-flash example requires a compatible SPI NOR on the carrier. Consult the [example compatibility matrix](fw/examples/README.md#example-catalogue) for hardware requirements and the [board setup guide](fw/boards/README.md) for available build configurations.
 
 ## Embedded firmware, development kits and product integration
