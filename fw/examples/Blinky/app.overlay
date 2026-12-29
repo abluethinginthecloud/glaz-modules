@@ -1,0 +1,52 @@
+/*
+ * Copyright (c) 2026 A Blue Thing In The Cloud S.L.U.
+ * SPDX-License-Identifier: LicenseRef-ABTC-Proprietary
+ */
+
+/ {
+	chosen {
+		/delete-property/ zephyr,wifi;
+	};
+
+	aliases {
+		led0 = &user_led;
+	};
+
+	leds {
+		compatible = "gpio-leds";
+
+		user_led: led-0 {
+			gpios = <&gpio1 0 GPIO_ACTIVE_LOW>;
+		};
+	};
+};
+
+&radio { status = "disabled"; };
+&nrf_radio_coex { status = "disabled"; };
+&wlan0 { status = "disabled"; };
+&nrf70 { status = "disabled"; };
+&spi00 { status = "disabled"; };
+&dw3110 { status = "disabled"; };
+&spi30 { status = "disabled"; };
+
+&gpio1 {
+	wifi-bucken-off {
+		gpio-hog;
+		gpios = <6 GPIO_ACTIVE_HIGH>;
+		output-low;
+	};
+
+	wifi-iovdd-off {
+		gpio-hog;
+		gpios = <8 GPIO_ACTIVE_HIGH>;
+		output-low;
+	};
+};
+
+&gpio2 {
+	uwb-reset {
+		gpio-hog;
+		gpios = <9 GPIO_ACTIVE_HIGH>;
+		output-low;
+	};
+};

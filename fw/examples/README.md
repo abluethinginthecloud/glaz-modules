@@ -10,6 +10,7 @@ The Glaz firmware examples demonstrate how to develop real embedded applications
 
 | Example | What you will learn | Glaz UltraCompact | Glaz Compact | Glaz BIG | SDK |
 | --- | --- | :---: | :---: | :---: | --- |
+| [Blinky](Blinky/README.md) | Blink the Arduino kit user LED with all three radios disabled | No | No | Yes | NCS 3.3.0 |
 | [Glaz BIG Bring-up](bring-up-big/README.md) | DW3110 identification, Wi-Fi scan and connectable BLE with RTT | No | No | Yes | NCS 3.3.0 |
 | [UWB initiator](uwb-initiator/README.md) | UWB-only double-sided TWR, actual hardware timestamps, RTT distance | No | No | Yes | NCS 3.3.0 |
 | [UWB responder](uwb-responder/README.md) | UWB-only addressed ranging exchanges and timestamp reports | No | No | Yes | NCS 3.3.0 |
@@ -63,7 +64,7 @@ For examples that require explicit root arguments, use the absolute path to this
 -DDTS_ROOT=C:/work/glaz-modules/fw
 ```
 
-Open the leaf directory of the example as an existing nRF Connect application. Choose NCS 3.3.0, select the board definition appropriate to your module and carrier, and follow the example-specific build instructions. The original NSIB Secure Boot scripts use the supplied Compact board configuration; adapt the target and board checks together if using your own board definition. Secure Boot, both BLE FOTA examples and BIG Bring-up require sysbuild. UWB initiator and responder are single-image applications: disable sysbuild, select the BIG board, and follow their own build instructions. Secure Boot requires locally generated signing keys; BLE FOTA uses a deliberately unsigned laboratory image and does not require keys. Do not use the single-image Hello World settings from the general board guide for these examples.
+Open the leaf directory of the example as an existing nRF Connect application. Choose NCS 3.3.0, select the board definition appropriate to your module and carrier, and follow the example-specific build instructions. The original NSIB Secure Boot scripts use the supplied Compact board configuration; adapt the target and board checks together if using your own board definition. Secure Boot, both BLE FOTA examples and BIG Bring-up require sysbuild. Blinky, UWB initiator and UWB responder are single-image applications: disable sysbuild, select the BIG board, and follow their own build instructions. Secure Boot requires locally generated signing keys; BLE FOTA uses a deliberately unsigned laboratory image and does not require keys. Do not use the single-image Hello World settings from the general board guide for these examples.
 
 ## Hardware and support
 
